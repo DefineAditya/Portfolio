@@ -1,0 +1,26 @@
+/* The main aperture swaps scenes. Three delayed mask fronts remove real backdrop blur. */
+@property --matrix-focus-radius{syntax:"<length>";inherits:true;initial-value:0px}
+@property --matrix-scene-radius{syntax:"<length>";inherits:true;initial-value:0px}
+#matrix-room{--focus-main-duration:.6s;--focus-main-delay:.03s}
+#matrix-room.matrix-out-win{--focus-main-duration:.7s;--focus-main-delay:.1s}
+#matrix-room .matrix-portal-rings{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden;clip-path:none;animation:matrix-focus-scene-open .85s cubic-bezier(.15,.7,.2,1) both}
+#matrix-room .matrix-portal-rings .matrix-focus-wave{--focus-blur:4px;--focus-delay:.22s;position:absolute;inset:0;left:0;top:0;width:100%;height:100%;border:0;border-radius:0;box-shadow:none;transform:none;opacity:1;background:transparent;backdrop-filter:blur(var(--focus-blur));-webkit-backdrop-filter:blur(var(--focus-blur));mask-image:radial-gradient(circle at var(--portal-x) var(--portal-y),transparent max(0px,calc(var(--matrix-focus-radius) - 14px)),#000 var(--matrix-focus-radius)),radial-gradient(circle at var(--portal-x) var(--portal-y),#000 var(--matrix-scene-radius),transparent calc(var(--matrix-scene-radius) + 10px));mask-composite:intersect;animation:matrix-focus-open .7s var(--focus-delay) cubic-bezier(.15,.7,.2,1) both}
+#matrix-room .matrix-portal-rings .matrix-focus-wave:nth-child(2){--focus-blur:2px;--focus-delay:.33s}
+#matrix-room .matrix-portal-rings .matrix-focus-wave:nth-child(3){--focus-blur:1px;--focus-delay:.44s}
+#matrix-room .matrix-focus-wave:after{content:'';position:absolute;left:var(--portal-x);top:var(--portal-y);width:max(0px,calc(var(--matrix-focus-radius)*2 - 10px));height:max(0px,calc(var(--matrix-focus-radius)*2 - 10px));transform:translate(-50%,-50%);border:1px solid #b7edce88;border-radius:50%;box-shadow:0 0 18px #8edab922}
+#matrix-room.matrix-focus-complete:not(.matrix-leaving) .matrix-portal-rings{display:none}
+#matrix-room.matrix-leaving .matrix-portal-rings{display:block;clip-path:none;animation:matrix-focus-scene-close var(--focus-main-duration) var(--focus-main-delay) cubic-bezier(.4,0,.2,1) both}
+#matrix-room.matrix-leaving .matrix-portal-rings .matrix-focus-wave{--focus-delay:calc(var(--focus-main-delay) + .12s);mask-image:radial-gradient(circle at var(--portal-x) var(--portal-y),transparent var(--matrix-scene-radius),#000 calc(var(--matrix-scene-radius) + 10px)),radial-gradient(circle at var(--portal-x) var(--portal-y),#000 max(0px,calc(var(--matrix-focus-radius) - 14px)),transparent var(--matrix-focus-radius));mask-composite:intersect;animation:matrix-focus-close var(--focus-main-duration) var(--focus-delay) cubic-bezier(.4,0,.2,1) both}
+#matrix-room.matrix-leaving .matrix-portal-rings .matrix-focus-wave:nth-child(2){--focus-delay:calc(var(--focus-main-delay) + .23s)}
+#matrix-room.matrix-leaving .matrix-portal-rings .matrix-focus-wave:nth-child(3){--focus-delay:calc(var(--focus-main-delay) + .34s)}
+#matrix-room.matrix-leaving .matrix-focus-wave:after{border-color:#a4c8ff88;box-shadow:0 0 18px #83b4ff22}
+#matrix-room.matrix-out-loss .matrix-focus-wave:after{border-color:#cfaaaa77;box-shadow:0 0 18px #c079791a}
+@keyframes matrix-open-aperture{from{clip-path:circle(0 at var(--portal-x) var(--portal-y))}to{clip-path:circle(var(--portal-reach,150vmax) at var(--portal-x) var(--portal-y))}}
+@keyframes matrix-close-aperture{from{clip-path:circle(var(--portal-reach,150vmax) at var(--portal-x) var(--portal-y))}to{clip-path:circle(0 at var(--portal-x) var(--portal-y))}}
+@keyframes matrix-focus-scene-open{from{--matrix-scene-radius:0px}to{--matrix-scene-radius:var(--portal-reach)}}
+@keyframes matrix-focus-open{from{--matrix-focus-radius:0px}to{--matrix-focus-radius:var(--portal-reach)}}
+@keyframes matrix-focus-close{from{--matrix-focus-radius:var(--portal-reach)}to{--matrix-focus-radius:0px}}
+@keyframes matrix-focus-scene-close{from{--matrix-scene-radius:var(--portal-reach)}to{--matrix-scene-radius:0px}}
+@media(max-width:760px){#matrix-room .matrix-portal-rings .matrix-focus-wave{--focus-blur:3px}#matrix-room .matrix-portal-rings .matrix-focus-wave:nth-child(2){--focus-blur:1.5px}#matrix-room .matrix-portal-rings .matrix-focus-wave:nth-child(3){--focus-blur:.75px}}
+@supports not (backdrop-filter:blur(1px)){#matrix-room .matrix-portal-rings{display:none}}
+@media(prefers-reduced-motion:reduce){#matrix-room .matrix-portal-rings,#matrix-room.matrix-leaving .matrix-portal-rings{display:none!important}#matrix-room .matrix-focus-wave{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none!important}}
