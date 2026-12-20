@@ -58,7 +58,11 @@ Without a configured public origin or Vercel environment, a local build uses `ht
 | --- | --- |
 | Name, page title, SEO description, fixed origin | `site.config.json` |
 | Project descriptions, technologies, evidence and links | `dist/content.js` |
-| Home, About, CP achievements, skills, Writing and Contact markup | `dist/personal-views.js` |
+| Home, Writing and shared project cards | `dist/personal-views.js` |
+| About, skills, timeline and Contact | `dist/personal-pages.js` |
+| C++/CP page | `dist/cp-page.js` |
+| Personal page and activity-calendar styles | `dist/personal-pages.css` |
+| Codeforces history and IST activity | `dist/cf-live.js`, `dist/rating-history.js`, `dist/activity-streak.js`, `dist/activity-calendar.js` |
 | Social links and footer webring handle | `dist/social-links.js` |
 | Navigation, routes and site behavior | `dist/portfolio.js` |
 | Base layout and personal styling | `dist/portfolio.css`, `dist/personal.css` |
