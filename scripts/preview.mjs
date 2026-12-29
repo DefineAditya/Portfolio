@@ -8,7 +8,8 @@ const server=http.createServer((req,res)=>{
   try{
     if(!['GET','HEAD'].includes(req.method)){res.writeHead(405);res.end();return;}
     const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
-    const file=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
+    let file=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
+    if(!fs.existsSync(file)&&!path.extname(file)&&fs.existsSync(file+'.html'))file+='.html';
     if(!file.startsWith(root+path.sep)||!fs.statSync(file).isFile()){res.writeHead(404);res.end('Not found');return;}
     res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});
     if(req.method==='HEAD'){res.end();return;}fs.createReadStream(file).pipe(res);

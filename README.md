@@ -6,7 +6,7 @@ This is the complete source and assets for the version 15 portfolio, prepared fo
 
 1. Create a repository in your own GitHub account. Put the **contents of this folder** at its root: `package.json`, `vercel.json`, `site.config.json`, `scripts/` and `dist/`. Do not upload the entire surrounding workspace of screenshots, earlier projects and backups.
 2. In Vercel, choose **Add New → Project** and import that repository. Grant Vercel access to the repository if asked. Use the repository root as the Root Directory.
-3. `vercel.json` supplies these settings: Framework Preset **Other**, Build Command **npm run build**, Output Directory **dist**, and no dependency installation. Leave Vercel system environment variables enabled. No secrets are needed. Deploy.
+3. `vercel.json` supplies these settings: Framework Preset **Other**, Build Command **npm run build**, Output Directory **dist**, and dependency installation with **npm ci**. Leave Vercel system environment variables enabled. No secrets are needed. Deploy.
 4. Open the assigned `*.vercel.app` URL and try a project, the résumé and Matrix. Later pushes to the connected production branch will rebuild and deploy the site.
 
 If you prefer the terminal, create an empty GitHub repository, then run these commands **from this folder**, replacing the remote URL:
@@ -35,7 +35,7 @@ Official references: [custom domains](https://vercel.com/docs/domains/working-wi
 
 ## Edit and preview locally
 
-Install Node.js 22 or later. There are no npm dependencies to install.
+Install Node.js 22 or later. Run `npm ci` once to install the Markdown and math build tools. Article equations are rendered during the build, so visitors do not download a math-rendering script.
 
 ```sh
 npm run dev
@@ -58,7 +58,10 @@ Without a configured public origin or Vercel environment, a local build uses `ht
 | --- | --- |
 | Name, page title, SEO description, fixed origin | `site.config.json` |
 | Project descriptions, technologies, evidence and links | `dist/content.js` |
-| Home, Writing and shared project cards | `dist/personal-views.js` |
+| Home and shared project cards | `dist/personal-views.js` |
+| Articles and Writing index metadata | `content/writing/` |
+| Article reader and styles | `dist/writing.js`, `dist/writing.css` |
+| Static article and equation build | `scripts/writing-build.mjs` |
 | About, skills, timeline and Contact | `dist/personal-pages.js` |
 | C++/CP page | `dist/cp-page.js` |
 | Personal page and activity-calendar styles | `dist/personal-pages.css` |
@@ -76,6 +79,6 @@ The individual CSS files are the sources. `dist/site.css`, the homepage content 
 
 The SPA uses `#/projects`, `#/about` and similar fragment routes. They work on static hosting and do not require a catch-all rewrite. Keep those links unless you intentionally change the router.
 
-Writing is intentionally empty; edit `writing()` in `personal-views.js` when you publish posts. Codeforces uses its official API with localStorage cache and a labelled résumé fallback. Its availability and the optional Fronteditor iframe depend on those external services, not on ChatGPT. Coding Club's webring registry still needs to recognize `define_aditya` before previous/next links find neighboring members.
+Writing sources are Markdown files under `content/writing/`, listed in `posts.json`. Run `npm run build` after editing a post. The article gets a static HTML page and clean URL under `/writing/`. If you change the downloadable C++ examples, run `npm run test:article` with a C++17 compiler first so the verification report matches the code. Codeforces uses its official API with localStorage cache and a labelled résumé fallback. Its availability and the optional Fronteditor iframe depend on those external services, not on ChatGPT. Coding Club's webring registry still needs to recognize `define_aditya` before previous/next links find neighboring members.
 
 Font and icon license notices are included with their assets; keep those notices when redistributing the site.

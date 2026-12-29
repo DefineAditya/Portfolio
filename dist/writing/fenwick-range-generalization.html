@@ -1,0 +1,860 @@
+<!doctype html><html lang="en"><head><base href="/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f172a"><meta name="color-scheme" content="dark light"><meta name="description" content="How I connected constant, polynomial and Fibonacci range updates through weighted difference sums, then worked out what changes for XOR."><meta name="author" content="Aditya Kumar"><link rel="canonical" href="http://localhost:4173/writing/fenwick-range-generalization"><meta property="og:type" content="article"><meta property="og:locale" content="en_IN"><meta property="og:site_name" content="Aditya Kumar"><meta property="og:title" content="The pattern I found behind range updates"><meta property="og:description" content="How I connected constant, polynomial and Fibonacci range updates through weighted difference sums, then worked out what changes for XOR."><meta property="og:url" content="http://localhost:4173/writing/fenwick-range-generalization"><meta property="og:image" content="http://localhost:4173/assets/social-preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aditya Kumar — IIT Guwahati CSE. C++, competitive programming and backend projects."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="The pattern I found behind range updates"><meta name="twitter:description" content="How I connected constant, polynomial and Fibonacci range updates through weighted difference sums, then worked out what changes for XOR."><meta name="twitter:image" content="http://localhost:4173/assets/social-preview.png"><meta name="twitter:image:alt" content="Aditya Kumar — IIT Guwahati CSE. C++, competitive programming and backend projects."><title>The pattern I found behind range updates | Aditya Kumar</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="preload" href="assets/fonts/inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="site.css?v=37f009b5c3a0"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"The pattern I found behind range updates","description":"How I connected constant, polynomial and Fibonacci range updates through weighted difference sums, then worked out what changes for XOR.","url":"http://localhost:4173/writing/fenwick-range-generalization","mainEntityOfPage":"http://localhost:4173/writing/fenwick-range-generalization","author":{"@type":"Person","name":"Aditya Kumar","url":"http://localhost:4173/"},"inLanguage":"en","wordCount":3567,"keywords":"C++, Fenwick trees, Derivations","isAccessibleForFree":true}</script><script type="module" src="portfolio.js"></script><link rel="stylesheet" href="/assets/math/Temml-Local.css"></head><body data-article-slug="fenwick-range-generalization" data-article-title="The pattern I found behind range updates"><script>try{if(localStorage.getItem("portfolio-theme")==="light")document.body.classList.add("light-theme")}catch{}try{if(sessionStorage.getItem("aditya.matrix.session")==="1")document.body.classList.add("matrix-active")}catch{}</script><a class="skip" href="#main">Skip to content</a><header class="nav sidebar"><div class="sidebar-brand"><a class="brand" href="#/" aria-label="Aditya Kumar home"><span class="brand-star"><!-- @license lucide-static v0.468.0 - ISC -->
+<!-- @license lucide-static v0.468.0 - ISC -->
+<svg class="icon lucide lucide-code-xml" aria-hidden="true" focusable="false"
+
+  xmlns="http://www.w3.org/2000/svg"
+
+
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m18 16 4-4-4-4" />
+  <path d="m6 8-4 4 4 4" />
+  <path d="m14.5 4-5 16" />
+</svg>
+
+</span> Aditya Kumar</a><button id="theme-button" aria-label="Switch to light theme" aria-pressed="false" title="Change theme"><span class="theme-sun"><!-- @license lucide-static v0.468.0 - ISC -->
+<!-- @license lucide-static v0.468.0 - ISC -->
+<svg class="icon lucide lucide-sun" aria-hidden="true" focusable="false"
+
+  xmlns="http://www.w3.org/2000/svg"
+
+
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="4" />
+  <path d="M12 2v2" />
+  <path d="M12 20v2" />
+  <path d="m4.93 4.93 1.41 1.41" />
+  <path d="m17.66 17.66 1.41 1.41" />
+  <path d="M2 12h2" />
+  <path d="M20 12h2" />
+  <path d="m6.34 17.66-1.41 1.41" />
+  <path d="m19.07 4.93-1.41 1.41" />
+</svg>
+
+</span><span class="theme-moon"><!-- @license lucide-static v0.468.0 - ISC -->
+<!-- @license lucide-static v0.468.0 - ISC -->
+<svg class="icon lucide lucide-moon" aria-hidden="true" focusable="false"
+
+  xmlns="http://www.w3.org/2000/svg"
+
+
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+</svg>
+
+</span><span class="theme-thumb"></span></button><button id="menu-toggle" aria-expanded="false" aria-controls="navigation">Menu</button></div><p class="sidebar-intro">CSE student at IIT Guwahati.<br>I write code and solve problems.</p><nav id="navigation" aria-label="Main"><a href="#/"><span><!-- @license lucide-static v0.468.0 - ISC -->
+<!-- @license lucide-static v0.468.0 - ISC -->
+<svg class="icon lucide lucide-house" aria-hidden="true" focusable="false"
+
+  xmlns="http://www.w3.org/2000/svg"
+
+
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+  <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+</svg>
+
+</span> Home</a><a href="#/projects"><span><!-- @license lucide-static v0.468.0 - ISC -->
+<!-- @license lucide-static v0.468.0 - ISC -->
+<svg class="icon lucide lucide-folder-code" aria-hidden="true" focusable="false"
+
+  xmlns="http://www.w3.org/2000/svg"
+
+
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M10 10.5 8 13l2 2.5" />
+  <path d="m14 10.5 2 2.5-2 2.5" />
+  <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z" />
+</svg>
+
+</span> Projects</a><a href="#/cp"><span><!-- @license lucide-static v0.468.0 - ISC -->
+<!-- @license lucide-static v0.468.0 - ISC -->
+<svg class="icon lucide lucide-code-xml" aria-hidden="true" focusable="false"
+
+  xmlns="http://www.w3.org/2000/svg"
+
+
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m18 16 4-4-4-4" />
+  <path d="m6 8-4 4 4 4" />
+  <path d="m14.5 4-5 16" />
+</svg>
+
+</span> C++ &amp; CP</a><a href="#/about"><span><!-- @license lucide-static v0.468.0 - ISC -->
+<!-- @license lucide-static v0.468.0 - ISC -->
+<svg class="icon lucide lucide-user-round" aria-hidden="true" focusable="false"
+
+  xmlns="http://www.w3.org/2000/svg"
+
+
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="8" r="5" />
+  <path d="M20 21a8 8 0 0 0-16 0" />
+</svg>
+
+</span> About me</a><a href="#/writing"><span><!-- @license lucide-static v0.468.0 - ISC -->
+<!-- @license lucide-static v0.468.0 - ISC -->
+<svg class="icon lucide lucide-notebook-pen" aria-hidden="true" focusable="false"
+
+  xmlns="http://www.w3.org/2000/svg"
+
+
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" />
+  <path d="M2 6h4" />
+  <path d="M2 10h4" />
+  <path d="M2 14h4" />
+  <path d="M2 18h4" />
+  <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" />
+</svg>
+
+</span> Writing</a><a href="#/contact"><span><!-- @license lucide-static v0.468.0 - ISC -->
+<!-- @license lucide-static v0.468.0 - ISC -->
+<svg class="icon lucide lucide-mail" aria-hidden="true" focusable="false"
+
+  xmlns="http://www.w3.org/2000/svg"
+
+
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="20" height="16" x="2" y="4" rx="2" />
+  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+</svg>
+
+</span> Contact</a></nav><div class="sidebar-play"><button data-open-terminal><!-- @license lucide-static v0.468.0 - ISC -->
+<!-- @license lucide-static v0.468.0 - ISC -->
+<svg class="icon lucide lucide-square-terminal" aria-hidden="true" focusable="false"
+
+  xmlns="http://www.w3.org/2000/svg"
+
+
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m7 11 2-2-2-2" />
+  <path d="M11 13h4" />
+  <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+</svg>
+
+ Terminal <kbd>&#96;</kbd></button><button data-open-matrix><!-- @license lucide-static v0.468.0 - ISC -->
+<!-- @license lucide-static v0.468.0 - ISC -->
+<svg class="icon lucide lucide-sparkles" aria-hidden="true" focusable="false"
+
+  xmlns="http://www.w3.org/2000/svg"
+
+
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+  <path d="M20 3v4" />
+  <path d="M22 5h-4" />
+  <path d="M4 17v2" />
+  <path d="M5 18H3" />
+</svg>
+
+ Matrix</button></div><div class="sidebar-bottom"><div id="sidebar-socials"></div></div></header><main id="main" tabindex="-1"><article class="writing-article" data-writing-article="fenwick-range-generalization"><a href="/#/writing" class="back-link">All writing</a><header class="article-heading"><p class="article-topics">C++ · Fenwick trees · Derivations</p><h1>The pattern I found behind range updates</h1><p class="article-deck">How I connected constant, polynomial and Fibonacci range updates through weighted difference sums, then worked out what changes for XOR.</p><p class="article-byline">Aditya Kumar · About 20 min read</p></header><div class="article-tools"><div class="article-progress" data-reading-progress role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i data-progress-fill></i></div><span data-progress-label aria-hidden="true">0%</span><button type="button" data-open-contents>Contents</button><button type="button" data-print-article>Print / PDF</button></div><details class="article-toc" id="article-contents"><summary>Contents · 19 sections</summary><nav aria-label="Article contents"><ol><li><a href="/writing/fenwick-range-generalization#the-question-i-was-actually-asking">The question I was actually asking</a></li><li><a href="/writing/fenwick-range-generalization#starting-with-the-familiar-constant-update">Starting with the familiar constant update</a></li><li><a href="/writing/fenwick-range-generalization#putting-a-fixed-function-in-front">Putting a fixed function in front</a></li><li><a href="/writing/fenwick-range-generalization#deriving-it-by-following-one-event">Deriving it by following one event</a></li><li><a href="/writing/fenwick-range-generalization#turning-the-identity-into-updates-and-queries">Turning the identity into updates and queries</a></li><li><a href="/writing/fenwick-range-generalization#what-i-meant-by-static-and-dynamic-differences">What I meant by static and dynamic differences</a></li><li><a href="/writing/fenwick-range-generalization#arithmetic-progressions-are-two-fixed-functions">Arithmetic progressions are two fixed functions</a></li><li><a href="/writing/fenwick-range-generalization#a-small-fixed-basis-is-the-real-requirement">A small fixed basis is the real requirement</a></li><li><a href="/writing/fenwick-range-generalization#polynomial-updates-follow-from-expansion">Polynomial updates follow from expansion</a></li><li><a href="/writing/fenwick-range-generalization#why-the-fibonacci-case-has-the-same-shape">Why the Fibonacci case has the same shape</a></li><li><a href="/writing/fenwick-range-generalization#a-reusable-c-implementation">A reusable C++ implementation</a></li><li><a href="/writing/fenwick-range-generalization#the-xor-question-changes-the-algebra">The XOR question changes the algebra</a></li><li><a href="/writing/fenwick-range-generalization#a-weighted-xor-version">A weighted XOR version</a></li><li><a href="/writing/fenwick-range-generalization#beyond-masks-xor-linear-transformations">Beyond masks: XOR-linear transformations</a></li><li><a href="/writing/fenwick-range-generalization#why-xor-updates-and-sum-queries-need-another-approach">Why XOR updates and sum queries need another approach</a></li><li><a href="/writing/fenwick-range-generalization#the-algebra-underneath-the-construction">The algebra underneath the construction</a></li><li><a href="/writing/fenwick-range-generalization#testing-the-idea-instead-of-trusting-the-shape">Testing the idea instead of trusting the shape</a></li><li><a href="/writing/fenwick-range-generalization#when-i-would-reach-for-this-pattern">When I would reach for this pattern</a></li><li><a href="/writing/fenwick-range-generalization#references-and-related-problems">References and related problems</a></li></ol></nav></details><p id="writing-copy-status" class="sr-only" role="status"></p><div class="article-body"><p>I started noticing this while learning range updates with Fenwick trees. Constant additions had one formula. Arithmetic progressions seemed to need a different one. Then a Fibonacci update led me to a formula with almost the same shape again.</p>
+<p>That was the part I wanted to understand. Why did replacing an ordinary prefix sum with a triangular number, or with a Fibonacci prefix sum, keep producing the same two-tree construction?</p>
+<p>In my notes, I called the idea <strong>“Diff BIT Range Sum Generalization Theory.”</strong> The name was a way to keep track of what I was seeing. A more useful description is a <strong>functional difference BIT</strong>: use difference arrays to maintain coefficients, and use a fixed function’s prefix sums to decide the second tree’s weights.</p>
+<p>The connection is to weighted prefix sums, reversing the order of summation, and summation by parts. Once I wrote the indices carefully, the constant, polynomial, and Fibonacci cases stopped looking like unrelated tricks. XOR fits too, but only after changing the algebra rather than just changing the symbols in the code.</p>
+<p>This is the complete derivation I wanted to keep for myself.</p>
+<h2 id="the-question-i-was-actually-asking" tabindex="-1">The question I was actually asking</h2>
+<p>Suppose a query adds a known shape over a range. The shape might be constant, grow linearly, or follow a recurrence. I want both the update and a later range-sum query to be fast.</p>
+<p>The important question is whether I can separate <strong>what depends on the update</strong> from <strong>what depends on the current position</strong>.</p>
+<p>For one fixed function <math><mi>f</mi></math>, consider updates of the form</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>A</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo lspace="0.2778em" rspace="0em">+</mo><mo lspace="0em">=</mo><mi>c</mi><mspace width="0.1667em"></mspace><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mspace width="2em"></mspace><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>l</mi><mo>≤</mo><mi>t</mi><mo>≤</mo><mi>r</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>.</mi></mrow></math></div>
+<p>Here <math><mi>l</mi></math>, <math><mi>r</mi></math>, and <math><mi>c</mi></math> can change with every query. The function <math><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math> is fixed across queries. This distinction is what makes the construction possible.</p>
+<p>I use the following conventions throughout:</p>
+<div class="article-table-scroll" tabindex="0" role="region" aria-label="Article table"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><math><mi>t</mi></math></td>
+<td>A position in the array</td>
+</tr>
+<tr>
+<td><math><mi>j</mi></math></td>
+<td>The position of a difference event</td>
+</tr>
+<tr>
+<td><math><mi>i</mi></math></td>
+<td>The endpoint of a prefix query</td>
+</tr>
+<tr>
+<td><math><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>l</mi><mo separator="true">,</mo><mi>r</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></math></td>
+<td>An inclusive update or query interval</td>
+</tr>
+<tr>
+<td><math><mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></mrow></math></td>
+<td>A change to the active coefficient at position <math><mi>j</mi></math></td>
+</tr>
+<tr>
+<td><math><mrow><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></td>
+<td>The fixed prefix sum <math><mrow><msubsup><mo movablelimits="false">∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>i</mi></msubsup><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></td>
+</tr>
+<tr>
+<td><math><mrow><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></td>
+<td>The dynamic prefix sum <math><mrow><msubsup><mo movablelimits="false">∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>i</mi></msubsup><mi>A</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></mrow></math></td>
+</tr>
+</tbody></table>
+</div>
+<p>All arrays are one-indexed. Empty prefixes have value zero: <math><mrow><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>0</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>0</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mn>0</mn></mrow></math>. I first derive the contribution of updates to an initially zero array; a nonzero initial array is handled separately below.</p>
+<h2 id="starting-with-the-familiar-constant-update" tabindex="-1">Starting with the familiar constant update</h2>
+<p>For an ordinary range addition, the update is active from <math><mi>l</mi></math> through <math><mi>r</mi></math>. A coefficient difference array records its beginning and end:</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>l</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo lspace="0.2778em" rspace="0em">+</mo><mo lspace="0em">=</mo><mi>c</mi><mo separator="true">,</mo><mspace width="2em"></mspace><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>r</mi><mo>+</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo lspace="0.2778em" rspace="0em">−</mo><mo lspace="0em">=</mo><mi>c</mi><mi>.</mi></mrow></math></div>
+<p>The value at a position is the accumulated coefficient:</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>A</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>=</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>t</mi></munderover></mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mi>.</mi></mrow></math></div>
+<p>If all I need is a point query, one BIT storing <math><mi>d</mi></math> is enough. A range sum asks for another accumulation, though:</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>i</mi></munderover></mrow><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>t</mi></munderover></mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mi>.</mi></mrow></math></div>
+<p>An event at <math><mi>j</mi></math> appears in positions <math><mrow><mi>j</mi><mo separator="true">,</mo><mi>j</mi><mo>+</mo><mn>1</mn><mo separator="true">,</mo><mi>…</mi><mo separator="true">,</mo><mi>i</mi></mrow></math>. That is <math><mrow><mi>i</mi><mo>−</mo><mi>j</mi><mo>+</mo><mn>1</mn></mrow></math> appearances. Therefore</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>i</mi></munderover></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo>−</mo><mi>j</mi><mo>+</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>=</mo><mi>i</mi><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>i</mi></munderover></mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>−</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>i</mi></munderover></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mi>.</mi></mrow></math></div>
+<p>This gives the usual two-BIT formula. One tree stores the logical point values <math><mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></mrow></math>; the other stores <math><mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></mrow></math>. Their prefix queries recover the two sums above.</p>
+<p>I say <strong>logical point values</strong> deliberately. A Fenwick tree’s internal cells contain partial aggregates; its internal <code>bit[j]</code> is not necessarily the logical value at <math><mi>j</mi></math>.</p>
+<p>The standard construction is also described in <a href="https://cp-algorithms.com/data_structures/fenwick.html#3-range-update-and-range-query" target="_blank" rel="noopener">CP-Algorithms’ range-update/range-query section<span class="sr-only"> (opens in a new tab)</span></a>. What interested me was the role of the weight <math><mrow><mi>j</mi><mo>−</mo><mn>1</mn></mrow></math>. It was accounting for the part of a contribution that lies before the event starts.</p>
+<h2 id="putting-a-fixed-function-in-front" tabindex="-1">Putting a fixed function in front</h2>
+<p>Now let each active coefficient multiply a fixed position-dependent function:</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>D</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>t</mi></munderover></mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo separator="true">,</mo><mspace width="2em"></mspace><mi>A</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>D</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>.</mi></mrow></math></div>
+<p>For example, if <math><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mi>t</mi></mrow></math>, the active coefficient contributes proportionally to the current index. If <math><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><msub><mi>F</mi><mi>t</mi></msub></mrow></math>, it contributes proportionally to a global Fibonacci sequence.</p>
+<p>The coefficient difference events stay exactly the same. Adding <math><mrow><mi>c</mi><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math> on <math><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>l</mi><mo separator="true">,</mo><mi>r</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></math> activates coefficient <math><mi>c</mi></math> at <math><mi>l</mi></math> and removes it at <math><mrow><mi>r</mi><mo>+</mo><mn>1</mn></mrow></math>.</p>
+<p>Define the fixed prefix sum</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>i</mi></munderover></mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>.</mi></mrow></math></div>
+<p>The formula I was looking for is</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow scriptlevel="0" displaystyle="true" style="padding:3pt;border:1px solid;"><mrow><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><msub><mi>B</mi><mn>1</mn></msub><mi>.</mi><mspace width="0.1667em"></mspace><mi>sum</mi><mo>⁡</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>−</mo><msub><mi>B</mi><mn>2</mn></msub><mi>.</mi><mspace width="0.1667em"></mspace><mi>sum</mi><mo>⁡</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></mrow></math></div>
+<p>where the trees logically store</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><msub><mi>B</mi><mn>1</mn></msub><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>=</mo><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo separator="true">,</mo><mspace width="2em"></mspace><msub><mi>B</mi><mn>2</mn></msub><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>=</mo><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mi>.</mi></mrow></math></div>
+<p>The fixed function has changed. The structure has not: keep the coefficient and keep the contribution that must be subtracted because an event begins at <math><mi>j</mi></math>, rather than at the start of the array.</p>
+<h2 id="deriving-it-by-following-one-event" tabindex="-1">Deriving it by following one event</h2>
+<p>The cleanest way for me to see the result is to ask what a single event contributes.</p>
+<p>An event of size <math><mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></mrow></math> affects every position from <math><mi>j</mi></math> onward. Within a prefix ending at <math><mi>i</mi></math>, its contribution is</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mrow><mo fence="true" form="prefix" symmetric="true" minsize="1.2em" maxsize="1.2em">(</mo><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>j</mi><mo>+</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mi>⋯</mi><mo>+</mo><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo fence="true" form="postfix" symmetric="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><mo>=</mo><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mrow><mo fence="true" form="prefix" symmetric="true" minsize="1.2em" maxsize="1.2em">(</mo><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>−</mo><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo fence="true" form="postfix" symmetric="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><mi>.</mi></mrow></math></div>
+<p>Now add the contributions of every event at or before <math><mi>i</mi></math>:</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mtable displaystyle="true" class="tml-jot"><mtr><mtd class="tml-right" style="padding-left:0em;padding-right:0em;"><mrow><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></mtd><mtd class="tml-left" style="padding-left:0em;padding-right:0em;"><mrow><mo>=</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>i</mi></munderover></mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mrow><mo fence="true" form="prefix" symmetric="true" minsize="1.2em" maxsize="1.2em">(</mo><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>−</mo><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo fence="true" form="postfix" symmetric="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow></mrow></mtd></mtr><mtr><mtd class="tml-right" style="padding-left:0em;padding-right:0em;"><mrow></mrow></mtd><mtd class="tml-left" style="padding-left:0em;padding-right:0em;"><mrow><mo>=</mo><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>i</mi></munderover></mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>−</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>i</mi></munderover></mrow><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mi>.</mi></mrow></mtd></mtr></mtable></math></div>
+<p>The first factor <math><mrow><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math> is independent of <math><mi>j</mi></math>, so it comes outside the sum. The two remaining sums are exactly what the two trees return.</p>
+<p>The same proof can be written by reversing a triangular double sum:</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mtable displaystyle="true" class="tml-jot"><mtr><mtd class="tml-right" style="padding-left:0em;padding-right:0em;"><mrow><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></mtd><mtd class="tml-left" style="padding-left:0em;padding-right:0em;"><mrow><mo>=</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>i</mi></munderover></mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>t</mi></munderover></mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></mrow></mtd></mtr><mtr><mtd class="tml-right" style="padding-left:0em;padding-right:0em;"><mrow></mrow></mtd><mtd class="tml-left" style="padding-left:0em;padding-right:0em;"><mrow><mo>=</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>i</mi></munderover></mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>t</mi><mo>=</mo><mi>j</mi></mrow><mi>i</mi></munderover></mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></mtd></mtr><mtr><mtd class="tml-right" style="padding-left:0em;padding-right:0em;"><mrow></mrow></mtd><mtd class="tml-left" style="padding-left:0em;padding-right:0em;"><mrow><mo>=</mo><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>i</mi></munderover></mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>−</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>i</mi></munderover></mrow><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mi>.</mi></mrow></mtd></mtr></mtable></math></div>
+<p>These are finite sums, so changing their order needs no convergence assumption. I am just counting the same pairs <math><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>j</mi><mo separator="true">,</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></math> satisfying <math><mrow><mn>1</mn><mo>≤</mo><mi>j</mi><mo>≤</mo><mi>t</mi><mo>≤</mo><mi>i</mi></mrow></math> in a different order.</p>
+<p>This is the point where the pattern became convincing to me. The correction weight is not something to guess separately for every sequence. It is always the prefix of the fixed function immediately before the event.</p>
+<p>The identity is a close relative of <a href="https://dlmf.nist.gov/2.10#E9" target="_blank" rel="noopener">summation by parts<span class="sr-only"> (opens in a new tab)</span></a>, the discrete analogue of integration by parts. The event-contribution argument above is enough to derive the version needed here.</p>
+<h2 id="turning-the-identity-into-updates-and-queries" tabindex="-1">Turning the identity into updates and queries</h2>
+<p>For an event at position <math><mi>j</mi></math> with coefficient change <math><mi>v</mi></math>, perform</p>
+<figure class="article-code"><figcaption><span>text</span><div><button type="button" data-copy-code="article-code-1">Copy code</button></div></figcaption><pre id="article-code-1" tabindex="0"><code>B1.add(j, v)
+B2.add(j, G(j - 1) * v)</code></pre></figure>
+<p>For a range update, apply two events:</p>
+<figure class="article-code"><figcaption><span>text</span><div><button type="button" data-copy-code="article-code-2">Copy code</button></div></figcaption><pre id="article-code-2" tabindex="0"><code>event(l, c)
+event(r + 1, -c)</code></pre></figure>
+<p>For a prefix query, use the boxed identity. For an arbitrary interval, subtract prefixes:</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>rangeSum</mi><mo>⁡</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>l</mi><mo separator="true">,</mo><mi>r</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>r</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>−</mo><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>l</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>.</mi></mrow></math></div>
+<p>If <math><mrow><mi>r</mi><mo>=</mo><mi>n</mi></mrow></math>, the event at <math><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></math> lies outside every possible query. An implementation whose trees have size <math><mi>n</mi></math> can skip it. An implementation with a sentinel slot can store it instead. What must not happen is accidentally dropping a necessary event when <math><mrow><mi>r</mi><mo>&lt;</mo><mi>n</mi></mrow></math>.</p>
+<p>If the original array is <math><msub><mi>A</mi><mn>0</mn></msub></math>, store its static prefix sums <math><msub><mi>P</mi><mn>0</mn></msub></math>. The answer becomes</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>answer</mi><mo>⁡</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>l</mi><mo separator="true">,</mo><mi>r</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><msub><mi>P</mi><mn>0</mn></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>r</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>−</mo><msub><mi>P</mi><mn>0</mn></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>l</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>r</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>−</mo><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>l</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>.</mi></mrow></math></div>
+<p>The functional BIT maintains the changes, not the initial contents. It does not need to insert every initial element through a range update.</p>
+<h3 id="a-small-example-that-checks-the-right-endpoint" tabindex="-1">A small example that checks the right endpoint</h3>
+<p>Take <math><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mi>t</mi></mrow></math> and add <math><mrow><mn>3</mn><mi>t</mi></mrow></math> on <math><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mn>2,4</mn><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></math>. The changed values are <math><mn>6,9,12</mn></math>, so the update contributes <math><mn>27</mn></math> in total.</p>
+<p>The events are <math><mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mn>2</mn><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>=</mo><mn>3</mn></mrow></math> and <math><mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mn>5</mn><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>=</mo><mo form="prefix" stretchy="false">−</mo><mn>3</mn></mrow></math>. Since <math><mrow><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mi>i</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo>+</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>/</mi><mn>2</mn></mrow></math>, the second tree’s event values are <math><mn>3</mn></math> at position <math><mn>2</mn></math> and <math><mrow><mo form="prefix" stretchy="false">−</mo><mn>30</mn></mrow></math> at position <math><mn>5</mn></math>.</p>
+<div class="article-table-scroll" tabindex="0" role="region" aria-label="Article table"><table>
+<thead>
+<tr>
+<th>Prefix endpoint <math><mi>i</mi></math></th>
+<th><math><mrow><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></th>
+<th><math><mrow><msub><mi>B</mi><mn>1</mn></msub><mi>.</mi><mi>s</mi><mi>u</mi><mi>m</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></th>
+<th><math><mrow><msub><mi>B</mi><mn>2</mn></msub><mi>.</mi><mi>s</mi><mi>u</mi><mi>m</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></th>
+<th><math><mrow><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><math><mn>1</mn></math></td>
+<td><math><mn>1</mn></math></td>
+<td><math><mn>0</mn></math></td>
+<td><math><mn>0</mn></math></td>
+<td><math><mn>0</mn></math></td>
+</tr>
+<tr>
+<td><math><mn>2</mn></math></td>
+<td><math><mn>3</mn></math></td>
+<td><math><mn>3</mn></math></td>
+<td><math><mn>3</mn></math></td>
+<td><math><mn>6</mn></math></td>
+</tr>
+<tr>
+<td><math><mn>4</mn></math></td>
+<td><math><mn>10</mn></math></td>
+<td><math><mn>3</mn></math></td>
+<td><math><mn>3</mn></math></td>
+<td><math><mn>27</mn></math></td>
+</tr>
+<tr>
+<td><math><mn>5</mn></math></td>
+<td><math><mn>15</mn></math></td>
+<td><math><mn>0</mn></math></td>
+<td><math><mrow><mo form="prefix" stretchy="false">−</mo><mn>27</mn></mrow></math></td>
+<td><math><mn>27</mn></math></td>
+</tr>
+</tbody></table>
+</div>
+<p>The last row is important. Removing the coefficient at <math><mrow><mi>r</mi><mo>+</mo><mn>1</mn></mrow></math> stops the update from changing later <strong>array elements</strong>. It does not erase the sum of the elements already changed. The correction tree preserves that accumulated total.</p>
+<section class="article-explorer" aria-labelledby="functional-explorer-title"><h3 id="functional-explorer-title">Try the coefficient and correction</h3><p>Change the fixed function, update interval, and prefix endpoint. The formula and an explicit array should agree.</p><div class="functional-controls"><label>Fixed function<select id="functional-basis"><option value="linear">f(t) = t</option><option value="constant">f(t) = 1</option><option value="square">f(t) = t²</option><option value="fibonacci">f(t) = Fₜ</option></select></label><label>Left, l<input id="functional-left" type="number" min="1" max="8" value="2"></label><label>Right, r<input id="functional-right" type="number" min="1" max="8" value="4"></label><label>Coefficient, c<input id="functional-coefficient" type="number" min="-9" max="9" value="3"></label><label>Prefix, i<input id="functional-prefix" type="number" min="0" max="8" value="5"></label></div><div id="functional-output"><p class="functional-operation">Add 3 × f(t) on [2, 4]; inspect prefix 5.</p><div class="functional-array" aria-label="Explicit updated array"><div class="in-prefix"><small>A[1]</small><strong>0</strong></div><div class="in-prefix"><small>A[2]</small><strong>6</strong></div><div class="in-prefix"><small>A[3]</small><strong>9</strong></div><div class="in-prefix"><small>A[4]</small><strong>12</strong></div><div class="in-prefix"><small>A[5]</small><strong>0</strong></div><div class=""><small>A[6]</small><strong>0</strong></div><div class=""><small>A[7]</small><strong>0</strong></div><div class=""><small>A[8]</small><strong>0</strong></div></div><div class="functional-aggregates"><span>G(5)<strong>15</strong></span><span>B₁.sum(5)<strong>0</strong></span><span>B₂.sum(5)<strong>-27</strong></span><span>Explicit sum<strong>27</strong></span></div><p class="functional-answer" role="status">15 × 0 − (-27) = <strong>27</strong></p><div class="article-table-scroll" tabindex="0" role="region" aria-label="Coefficient events"><table><thead><tr><th scope="col">Event</th><th scope="col">d[j]</th><th scope="col">G(j−1)d[j]</th><th scope="col">In prefix?</th></tr></thead><tbody><tr><th scope="row">j = 2</th><td>3</td><td>3</td><td>Yes</td></tr><tr><th scope="row">j = 5</th><td>-3</td><td>-30</td><td>Yes</td></tr></tbody></table></div></div><p class="article-note">This calculator inspects the logical coefficient aggregates for a small example. The C++ implementation below maintains them with Fenwick trees.</p></section><h2 id="what-i-meant-by-static-and-dynamic-differences" tabindex="-1">What I meant by static and dynamic differences</h2>
+<p>In my original notes I called the constant case “static diff” and the index-dependent case “dynamic diff.” Those labels helped me notice a distinction, but the equations need to say exactly where the index belongs.</p>
+<p>These expressions are different:</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>t</mi><mrow><munder><mo movablelimits="false">∑</mo><mrow><mi>j</mi><mo>≤</mo><mi>t</mi></mrow></munder></mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mspace width="2em"></mspace><mtext>and</mtext><mspace width="2em"></mspace><mrow><munder><mo movablelimits="false">∑</mo><mrow><mi>j</mi><mo>≤</mo><mi>t</mi></mrow></munder></mrow><mi>j</mi><mspace width="0.1667em"></mspace><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mi>.</mi></mrow></math></div>
+<p>In the first expression, every active event is multiplied by the <strong>current position</strong> <math><mi>t</mi></math>. That fits <math><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mi>t</mi></mrow></math>.</p>
+<p>In the second expression, an event’s weight is fixed at its own position <math><mi>j</mi></math>. If <math><mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>=</mo><mn>1</mn></mrow></math> and all other events are zero, the first expression is <math><mi>t</mi></math>, while the second is always <math><mn>1</mn></math>.</p>
+<p>For the second model, I can define a new difference sequence <math><mrow><mi>e</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>=</mo><mi>j</mi><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></mrow></math> and use the constant-function formula on <math><mi>e</mi></math>. That gives</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mi>i</mi><mrow><munder><mo movablelimits="false">∑</mo><mrow><mi>j</mi><mo>≤</mo><mi>i</mi></mrow></munder></mrow><mi>j</mi><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>−</mo><mrow><munder><mo movablelimits="false">∑</mo><mrow><mi>j</mi><mo>≤</mo><mi>i</mi></mrow></munder></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>j</mi><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mi>.</mi></mrow></math></div>
+<p>It is not the triangular-number formula. This was the notation issue I most needed to fix before treating the observation as a general rule.</p>
+<h2 id="arithmetic-progressions-are-two-fixed-functions" tabindex="-1">Arithmetic progressions are two fixed functions</h2>
+<p>Suppose an update adds an arithmetic progression beginning at <math><mi>l</mi></math>:</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>A</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo lspace="0.2778em" rspace="0em">+</mo><mo lspace="0em">=</mo><mi>c</mi><mo>+</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>l</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>d</mi><mspace width="2em"></mspace><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>l</mi><mo>≤</mo><mi>t</mi><mo>≤</mo><mi>r</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>.</mi></mrow></math></div>
+<p>Rewrite the update in terms of the global index:</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>c</mi><mo>+</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>l</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>d</mi><mo>=</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>c</mi><mo>−</mo><mi>l</mi><mi>d</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>⋅</mo><mn>1</mn><mo>+</mo><mi>d</mi><mo>⋅</mo><mi>t</mi><mi>.</mi></mrow></math></div>
+<p>The update-dependent coefficients are <math><mrow><mi>c</mi><mo>−</mo><mi>l</mi><mi>d</mi></mrow></math> and <math><mi>d</mi></math>. The fixed functions are <math><mn>1</mn></math> and <math><mi>t</mi></math>.</p>
+<p>For <math><mrow><msub><mi>f</mi><mn>0</mn></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mn>1</mn></mrow></math>, use <math><mrow><msub><mi>G</mi><mn>0</mn></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mi>i</mi></mrow></math>. For <math><mrow><msub><mi>f</mi><mn>1</mn></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mi>t</mi></mrow></math>, use <math><mrow><msub><mi>G</mi><mn>1</mn></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mi>i</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo>+</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>/</mi><mn>2</mn></mrow></math>. Maintain the two contributions independently and add their answers.</p>
+<p>For <a href="https://cses.fi/problemset/task/1736/" target="_blank" rel="noopener">CSES Polynomial Queries<span class="sr-only"> (opens in a new tab)</span></a>, the update adds <math><mrow><mn>1,2,3</mn><mo separator="true">,</mo><mi>…</mi></mrow></math> starting at the left endpoint. At position <math><mi>t</mi></math>, that is</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>t</mi><mo>−</mo><mi>l</mi><mo>+</mo><mn>1</mn><mo>=</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>l</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>⋅</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>⋅</mo><mi>t</mi><mi>.</mi></mrow></math></div>
+<p>So each update is a constant-component update with coefficient <math><mrow><mn>1</mn><mo>−</mo><mi>l</mi></mrow></math>, plus a linear-component update with coefficient <math><mn>1</mn></math>. The same identity handles both.</p>
+<p>For example, on <math><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mn>3,6</mn><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></math> the expression <math><mrow><mi>t</mi><mo>−</mo><mn>2</mn></mrow></math> produces <math><mn>1,2,3,4</mn></math>. Splitting it into <math><mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mo form="prefix" stretchy="false">−</mo><mn>2</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>⋅</mo><mn>1</mn><mo>+</mo><mi>t</mi></mrow></math> changes no values; it only changes how I store the update.</p>
+<p>There is nothing special about the progression beginning with <math><mn>1</mn></math>. The decomposition also handles a negative common difference, negative first term, or overlapping updates, provided the arithmetic type can represent all intermediate results.</p>
+<h2 id="a-small-fixed-basis-is-the-real-requirement" tabindex="-1">A small fixed basis is the real requirement</h2>
+<p>The same argument works when an update can be written as</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>A</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo lspace="0.2778em" rspace="0em">+</mo><mo lspace="0em">=</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>s</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover></mrow><msub><mi>c</mi><mi>s</mi></msub><msub><mi>f</mi><mi>s</mi></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>.</mi></mrow></math></div>
+<p>Each <math><msub><mi>c</mi><mi>s</mi></msub></math> can depend on the query. The functions <math><msub><mi>f</mi><mi>s</mi></msub></math> must be fixed. Define</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><msub><mi>G</mi><mi>s</mi></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>i</mi></munderover></mrow><msub><mi>f</mi><mi>s</mi></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>.</mi></mrow></math></div>
+<p>Then</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>s</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover></mrow><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><msub><mi>G</mi><mi>s</mi></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><msub><mi>B</mi><mrow><mi>s</mi><mo separator="true">,</mo><mn>1</mn></mrow></msub><mi>.</mi><mspace width="0.1667em"></mspace><mi>sum</mi><mo>⁡</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>−</mo><msub><mi>B</mi><mrow><mi>s</mi><mo separator="true">,</mo><mn>2</mn></mrow></msub><mi>.</mi><mspace width="0.1667em"></mspace><mi>sum</mi><mo>⁡</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><mi>.</mi></mrow></math></div>
+<p>The direct construction uses two BITs per function. With <math><mi>k</mi></math> fixed functions, preprocessing their prefixes costs <math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>k</mi><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math>, each update or query costs <math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>k</mi><mrow><mspace width="0.1667em"></mspace><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math>, and storage costs <math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>k</mi><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math>.</p>
+<p>This is useful when <math><mi>k</mi></math> is small. Calling an arbitrary update a sum of <math><mi>n</mi></math> basis functions would be formally possible, but it would lose the reason for using the technique.</p>
+<h3 id="the-correction-trees-can-be-combined" tabindex="-1">The correction trees can be combined</h3>
+<p>Two trees per function are sufficient; they are not always necessary. Every correction term is queried at the same prefix and then added to the same answer.</p>
+<p>For the vector of coefficient events <math><mrow><msub><mi>d</mi><mi>s</mi></msub><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></mrow></math>, define one combined correction sequence</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>w</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>=</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>s</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover></mrow><msub><mi>G</mi><mi>s</mi></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><msub><mi>d</mi><mi>s</mi></msub><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mi>.</mi></mrow></math></div>
+<p>Keep one coefficient BIT <math><msub><mi>C</mi><mi>s</mi></msub></math> for each function, plus a single BIT <math><mi>W</mi></math> for <math><mi>w</mi></math>. The prefix becomes</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>s</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover></mrow><msub><mi>G</mi><mi>s</mi></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><msub><mi>C</mi><mi>s</mi></msub><mi>.</mi><mspace width="0.1667em"></mspace><mi>sum</mi><mo>⁡</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>−</mo><mi>W</mi><mi>.</mi><mspace width="0.1667em"></mspace><mi>sum</mi><mo>⁡</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>.</mi></mrow></math></div>
+<p>At an event, update each affected coefficient tree and add the sum of its weighted corrections to <math><mi>W</mi></math>. This gives a construction with <strong><math><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></math> BITs</strong>. It is a useful storage reduction, not a claim that <math><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></math> is the minimum for every special case.</p>
+<p>In particular, a general arithmetic progression can use three trees this way instead of four. The independent two-tree-per-function version is often easier to derive and debug first.</p>
+<h2 id="polynomial-updates-follow-from-expansion" tabindex="-1">Polynomial updates follow from expansion</h2>
+<p>A quadratic update is a combination of the fixed functions <math><mrow><mn>1</mn><mo separator="true">,</mo><mi>t</mi><mo separator="true">,</mo><msup><mi>t</mi><mn class="tml-med-pad">2</mn></msup></mrow></math>. More generally, expand any fixed-degree polynomial expressed relative to the left endpoint into powers of the global position.</p>
+<p>For example,</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>l</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>=</mo><msup><mi>t</mi><mn class="tml-med-pad">2</mn></msup><mo>−</mo><mn>2</mn><mi>l</mi><mi>t</mi><mo>+</mo><msup><mi>l</mi><mn class="tml-med-pad">2</mn></msup><mi>.</mi></mrow></math></div>
+<p>The powers of <math><mi>t</mi></math> are fixed basis functions. The quantities involving <math><mi>l</mi></math> become update coefficients.</p>
+<p>Some useful fixed prefixes are:</p>
+<div class="article-table-scroll" tabindex="0" role="region" aria-label="Article table"><table>
+<thead>
+<tr>
+<th>Fixed function <math><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></th>
+<th>Prefix <math><mrow><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><math><mn>1</mn></math></td>
+<td><math><mi>i</mi></math></td>
+</tr>
+<tr>
+<td><math><mi>t</mi></math></td>
+<td><math><mrow><mi>i</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo>+</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>/</mi><mn>2</mn></mrow></math></td>
+</tr>
+<tr>
+<td><math><msup><mi>t</mi><mn class="tml-med-pad">2</mn></msup></math></td>
+<td><math><mrow><mi>i</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo>+</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>2</mn><mi>i</mi><mo>+</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>/</mi><mn>6</mn></mrow></math></td>
+</tr>
+<tr>
+<td><math><msup><mi>t</mi><mn class="tml-med-pad">3</mn></msup></math></td>
+<td><math><msup><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>i</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo>+</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>/</mi><mn>2</mn><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mn>2</mn></msup></math></td>
+</tr>
+<tr>
+<td><math><msup><mn>2</mn><mi>t</mi></msup></math></td>
+<td><math><mrow><msup><mn>2</mn><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>−</mo><mn>2</mn></mrow></math></td>
+</tr>
+<tr>
+<td><math><msub><mi>F</mi><mi>t</mi></msub></math></td>
+<td><math><mrow><msub><mi>F</mi><mrow><mi>i</mi><mo>+</mo><mn>2</mn></mrow></msub><mo>−</mo><mn>1</mn></mrow></math></td>
+</tr>
+<tr>
+<td>Any fixed sequence</td>
+<td>Its precomputed prefix array</td>
+</tr>
+</tbody></table>
+</div>
+<p>For degree <math><mi>p</mi></math>, the obvious basis has <math><mrow><mi>p</mi><mo>+</mo><mn>1</mn></mrow></math> functions. The independent construction uses <math><mrow><mn>2</mn><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>p</mi><mo>+</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math> BITs; the combined-correction construction uses <math><mrow><mi>p</mi><mo>+</mo><mn>2</mn></mrow></math>. These are upper bounds for this method.</p>
+<p>The last row matters as much as the closed forms. A function does not need a neat symbolic antiderivative. If its values are fixed, I can compute its prefix array once in linear time.</p>
+<p>For modular arithmetic, a printed division by <math><mn>2</mn></math> or <math><mn>6</mn></math> is not automatically a legal modular inverse. Precomputing prefixes avoids that issue. Likewise, a shifted geometric progression needs care: rewriting <math><msup><mi>q</mi><mrow class="tml-med-pad"><mi>t</mi><mo>−</mo><mi>l</mi></mrow></msup></math> as an update coefficient times <math><msup><mi>q</mi><mi class="tml-med-pad">t</mi></msup></math> requires a domain where the needed inverse exists, or a different representation.</p>
+<h2 id="why-the-fibonacci-case-has-the-same-shape" tabindex="-1">Why the Fibonacci case has the same shape</h2>
+<p>I use <math><mrow><msub><mi>F</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow></math>, <math><mrow><msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn></mrow></math>, and <math><mrow><msub><mi>F</mi><mrow><mi>u</mi><mo>+</mo><mn>2</mn></mrow></msub><mo>=</mo><msub><mi>F</mi><mrow><mi>u</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>F</mi><mi>u</mi></msub></mrow></math>.</p>
+<p>Start with a <strong>global</strong> Fibonacci weight, <math><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><msub><mi>F</mi><mi>t</mi></msub></mrow></math>. Its prefix is</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>i</mi></munderover></mrow><msub><mi>F</mi><mi>t</mi></msub><mo>=</mo><msub><mi>F</mi><mrow><mi>i</mi><mo>+</mo><mn>2</mn></mrow></msub><mo>−</mo><mn>1.</mn></mrow></math></div>
+<p>So the usual formula becomes</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>F</mi><mrow><mi>i</mi><mo>+</mo><mn>2</mn></mrow></msub><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><msub><mi>B</mi><mn>1</mn></msub><mi>.</mi><mspace width="0.1667em"></mspace><mi>sum</mi><mo>⁡</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>−</mo><msub><mi>B</mi><mn>2</mn></msub><mi>.</mi><mspace width="0.1667em"></mspace><mi>sum</mi><mo>⁡</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo separator="true">,</mo></mrow></math></div>
+<p>with logical correction values</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><msub><mi>B</mi><mn>2</mn></msub><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>=</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>F</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mi>.</mi></mrow></math></div>
+<p>That handles adding a coefficient times the global value <math><msub><mi>F</mi><mi>t</mi></msub></math> over a range. A progression that <strong>restarts at the left endpoint</strong> is a different expression, so there is one more step.</p>
+<h3 id="separating-a-shifted-fibonacci-progression" tabindex="-1">Separating a shifted Fibonacci progression</h3>
+<p>For an update that adds <math><msub><mi>F</mi><mrow><mi>t</mi><mo>−</mo><mi>l</mi><mo>+</mo><mn>1</mn></mrow></msub></math>, the identity I need is</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><msub><mi>F</mi><mrow><mi>t</mi><mo>−</mo><mi>l</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mo form="prefix" stretchy="false">−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>l</mi></msup><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><msub><mi>F</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><msub><mi>F</mi><mrow><mi>l</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>F</mi><mrow><mi>t</mi><mo>+</mo><mn>2</mn></mrow></msub><msub><mi>F</mi><mi>l</mi></msub><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><mi>.</mi></mrow></math></div>
+<p>Equivalently,</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><msub><mi>F</mi><mrow><mi>t</mi><mo>−</mo><mi>l</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>α</mi><mi>l</mi></msub><msub><mi>F</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>β</mi><mi>l</mi></msub><msub><mi>F</mi><mrow><mi>t</mi><mo>+</mo><mn>2</mn></mrow></msub><mo separator="true">,</mo></mrow></math></div>
+<p>where</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><msub><mi>α</mi><mi>l</mi></msub><mo>=</mo><msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mo form="prefix" stretchy="false">−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>l</mi></msup><msub><mi>F</mi><mrow><mi>l</mi><mo>+</mo><mn>1</mn></mrow></msub><mo separator="true">,</mo><mspace width="2em"></mspace><msub><mi>β</mi><mi>l</mi></msub><mo>=</mo><msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mo form="prefix" stretchy="false">−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mrow><mi>l</mi><mo>+</mo><mn>1</mn></mrow></msup><msub><mi>F</mi><mi>l</mi></msub><mi>.</mi></mrow></math></div>
+<p>This is exactly the separation I was looking for. The coefficients depend only on the update’s left boundary; the two Fibonacci sequences depend only on the global position.</p>
+<p>There is a quick way to justify the identity without treating it as magic. For a fixed <math><mi>l</mi></math>, call the right-hand side <math><msub><mi>Q</mi><mi>t</mi></msub></math>. It satisfies the Fibonacci recurrence in <math><mi>t</mi></math>, because both of its component sequences do. Cassini’s identity gives <math><mrow><msub><mi>Q</mi><mi>l</mi></msub><mo>=</mo><mn>1</mn></mrow></math> and <math><mrow><msub><mi>Q</mi><mrow><mi>l</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mn>1</mn></mrow></math>. These are the first two values of <math><msub><mi>F</mi><mrow><mi>t</mi><mo>−</mo><mi>l</mi><mo>+</mo><mn>1</mn></mrow></msub></math>, so the recurrence makes the sequences equal for every <math><mrow><mi>t</mi><mo>≥</mo><mi>l</mi></mrow></math>.</p>
+<p>For <math><mrow><mi>l</mi><mo>=</mo><mn>3</mn></mrow></math>, the coefficients are <math><mrow><msub><mi>α</mi><mn>3</mn></msub><mo>=</mo><mo form="prefix" stretchy="false">−</mo><mn>3</mn></mrow></math> and <math><mrow><msub><mi>β</mi><mn>3</mn></msub><mo>=</mo><mn>2</mn></mrow></math>. The update is</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mo form="prefix" stretchy="false">−</mo><mn>3</mn><msub><mi>F</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>+</mo><mn>2</mn><msub><mi>F</mi><mrow><mi>t</mi><mo>+</mo><mn>2</mn></mrow></msub><mi>.</mi></mrow></math></div>
+<p>At <math><mrow><mi>t</mi><mo>=</mo><mn>3,4,5,6</mn></mrow></math>, this produces <math><mn>1,1,2,3</mn></math>. The negative coefficient is necessary even though the resulting update values are positive.</p>
+<h3 id="the-indexing-detail-i-had-to-make-explicit" tabindex="-1">The indexing detail I had to make explicit</h3>
+<p>The prefix depends on which shifted sequence is the basis:</p>
+<div class="article-table-scroll" tabindex="0" role="region" aria-label="Article table"><table>
+<thead>
+<tr>
+<th>Basis function</th>
+<th>Its prefix from <math><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow></math> through <math><mi>i</mi></math></th>
+<th>Correction multiplier at event <math><mi>j</mi></math></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><math><msub><mi>F</mi><mi>t</mi></msub></math></td>
+<td><math><mrow><msub><mi>F</mi><mrow><mi>i</mi><mo>+</mo><mn>2</mn></mrow></msub><mo>−</mo><mn>1</mn></mrow></math></td>
+<td><math><mrow><msub><mi>F</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><mn>1</mn></mrow></math></td>
+</tr>
+<tr>
+<td><math><msub><mi>F</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></math></td>
+<td><math><mrow><msub><mi>F</mi><mrow><mi>i</mi><mo>+</mo><mn>3</mn></mrow></msub><mo>−</mo><mn>2</mn></mrow></math></td>
+<td><math><mrow><msub><mi>F</mi><mrow><mi>j</mi><mo>+</mo><mn>2</mn></mrow></msub><mo>−</mo><mn>2</mn></mrow></math></td>
+</tr>
+<tr>
+<td><math><msub><mi>F</mi><mrow><mi>t</mi><mo>+</mo><mn>2</mn></mrow></msub></math></td>
+<td><math><mrow><msub><mi>F</mi><mrow><mi>i</mi><mo>+</mo><mn>4</mn></mrow></msub><mo>−</mo><mn>3</mn></mrow></math></td>
+<td><math><mrow><msub><mi>F</mi><mrow><mi>j</mi><mo>+</mo><mn>3</mn></mrow></msub><mo>−</mo><mn>3</mn></mrow></math></td>
+</tr>
+</tbody></table>
+</div>
+<p>The shifted decomposition above uses the <strong>second and third rows</strong>. Mixing the first row’s prefix with the second row’s basis gives an off-by-one error.</p>
+<p>One useful check is <math><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow></math>: each normalized prefix in this table is zero. Another is the smallest update, <math><mrow><mi>l</mi><mo>=</mo><mi>r</mi></mrow></math>, where the shifted sequence must add exactly <math><mrow><msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn></mrow></math>.</p>
+<p>The related problem <a href="https://codeforces.com/problemset/problem/446/C" target="_blank" rel="noopener">Codeforces 446C, DZY Loves Fibonacci Numbers<span class="sr-only"> (opens in a new tab)</span></a>, uses this shifted update family and arithmetic modulo <math><mrow><msup><mn>10</mn><mn>9</mn></msup><mo>+</mo><mn>9</mn></mrow></math>. Under a modulus, normalize negative coefficients and subtraction. Over ordinary integers, Fibonacci values and products quickly exceed fixed-width types; a small example that fits <code>long long</code> is not a general integer implementation for arbitrarily large <math><mi>n</mi></math>.</p>
+<h3 id="constants-in-the-antiderivative-cancel" tabindex="-1">Constants in the antiderivative cancel</h3>
+<p>It is also possible to use <math><mrow><mi>H</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mi>K</mi></mrow></math> instead of <math><mrow><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math>, provided I use the same choice in both the query and the stored correction:</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mtable displaystyle="true" class="tml-jot"><mtr><mtd class="tml-right" style="padding-left:0em;padding-right:0em;"><mrow><mi>H</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo movablelimits="false">∑</mo><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>−</mo><mo movablelimits="false">∑</mo><mi>H</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></mrow></mtd><mtd class="tml-left" style="padding-left:0em;padding-right:0em;"><mrow><mo>=</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mi>K</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo movablelimits="false">∑</mo><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>−</mo><mo movablelimits="false">∑</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mi>K</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></mrow></mtd></mtr><mtr><mtd class="tml-right" style="padding-left:0em;padding-right:0em;"><mrow></mrow></mtd><mtd class="tml-left" style="padding-left:0em;padding-right:0em;"><mrow><mo>=</mo><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo movablelimits="false">∑</mo><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>−</mo><mo movablelimits="false">∑</mo><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mi>.</mi></mrow></mtd></mtr></mtable></math></div>
+<p>Only differences of the antiderivative matter. Omitting a constant consistently can be valid. Omitting it in just one of the two places is not.</p>
+<h2 id="a-reusable-c-implementation" tabindex="-1">A reusable C++ implementation</h2>
+<p>This implementation maintains one fixed basis function. The dynamic array starts at zero. It precomputes the basis prefix once and stores the two event aggregates.</p>
+<p>The type <code>T</code> needs zero construction, addition, subtraction, and multiplication. With <code>long long</code>, <strong>every intermediate value must fit</strong>, including the products stored in the correction tree. For a modular problem, <code>T</code> can be a modular-number type with normalized subtraction; the test program linked below includes one for <math><mrow><msup><mn>10</mn><mn>9</mn></msup><mo>+</mo><mn>9</mn></mrow></math>.</p>
+<figure class="article-code"><figcaption><span>cpp</span><div><button type="button" data-expand-code="article-code-3" aria-expanded="false">Show all code</button><button type="button" data-copy-code="article-code-3">Copy code</button></div></figcaption><pre id="article-code-3" tabindex="0"><code>#pragma once
+#include &lt;cassert&gt;
+#include &lt;vector&gt;
+
+// T must support zero construction, +=, subtraction and multiplication.
+// With long long, every intermediate result must fit the type.
+template &lt;class T = long long&gt;
+class AdditiveFenwick {
+    int n;
+    std::vector&lt;T&gt; bit;
+public:
+    explicit AdditiveFenwick(int size) : n(size), bit(size + 1, T{}) {}
+    void add(int index, T delta) {
+        assert(1 &lt;= index &amp;&amp; index &lt;= n);
+        for (int i = index; i &lt;= n; i += i &amp; -i) bit[i] += delta;
+    }
+    T prefix(int index) const {
+        assert(0 &lt;= index &amp;&amp; index &lt;= n);
+        T result{};
+        for (int i = index; i &gt; 0; i -= i &amp; -i) result += bit[i];
+        return result;
+    }
+};
+
+template &lt;class T = long long&gt;
+class FunctionalRangeSum {
+    int n;
+    AdditiveFenwick&lt;T&gt; coefficient, correction;
+    std::vector&lt;T&gt; g;
+
+    void event(int position, T delta) {
+        if (position == n + 1) return;
+        coefficient.add(position, delta);
+        correction.add(position, g[position - 1] * delta);
+    }
+public:
+    // f[0] is unused. The dynamic array initially contains zeros.
+    explicit FunctionalRangeSum(const std::vector&lt;T&gt;&amp; f)
+        : n(static_cast&lt;int&gt;(f.size()) - 1),
+          coefficient(n), correction(n), g(n + 1, T{}) {
+        assert(n &gt;= 1);
+        for (int i = 1; i &lt;= n; ++i) g[i] = g[i - 1] + f[i];
+    }
+    // Add c * f[t] to A[t] for l &lt;= t &lt;= r.
+    void rangeAdd(int l, int r, T c) {
+        assert(1 &lt;= l &amp;&amp; l &lt;= r &amp;&amp; r &lt;= n);
+        event(l, c);
+        event(r + 1, T{} - c);
+    }
+    T prefix(int i) const {
+        assert(0 &lt;= i &amp;&amp; i &lt;= n);
+        return g[i] * coefficient.prefix(i) - correction.prefix(i);
+    }
+    T rangeSum(int l, int r) const {
+        assert(1 &lt;= l &amp;&amp; l &lt;= r &amp;&amp; r &lt;= n);
+        return prefix(r) - prefix(l - 1);
+    }
+};
+
+</code></pre></figure>
+<p>For the earlier example, the basis is the global index:</p>
+<figure class="article-code"><figcaption><span>cpp</span><div><button type="button" data-copy-code="article-code-4">Copy code</button></div></figcaption><pre id="article-code-4" tabindex="0"><code>std::vector&lt;long long&gt; f = {0, 1, 2, 3, 4, 5};
+FunctionalRangeSum&lt;long long&gt; updates(f);
+updates.rangeAdd(2, 4, 3);
+assert(updates.prefix(4) == 27);
+assert(updates.prefix(5) == 27);
+assert(updates.rangeSum(3, 4) == 21);</code></pre></figure>
+<p>For an AP, create one instance with basis <math><mn>1</mn></math> and another with basis <math><mi>t</mi></math>. For each update, send the corresponding coefficient to each instance and add their query results. This direct version makes the decomposition visible; the <math><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></math>-tree optimization can be applied afterwards.</p>
+<p>The API deliberately rejects index zero for an event. A Fenwick update loop using <code>i += i &amp; -i</code> would never advance from zero. Prefix queries at zero, on the other hand, are valid and return the empty sum.</p>
+<p><a href="/writing/files/weighted-range-bit.hpp">Download the arithmetic header</a>.</p>
+<h2 id="the-xor-question-changes-the-algebra" tabindex="-1">The XOR question changes the algebra</h2>
+<p>After seeing the arithmetic pattern, my next question was whether the same idea could handle XOR updates.</p>
+<p>The first thing I had to separate was the update operation from the query operation. <strong>XOR updates with XOR queries</strong> and <strong>XOR updates with arithmetic-sum queries</strong> are different problems.</p>
+<p>For ordinary range XOR updates, define</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>D</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>=</mo><mrow><munderover><mo movablelimits="false">⨁</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>t</mi></munderover></mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo separator="true">,</mo><mspace width="2em"></mspace><mi>A</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>=</mo><mi>D</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mi>.</mi></mrow></math></div>
+<p>Toggling every position of <math><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>l</mi><mo separator="true">,</mo><mi>r</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></math> by a mask <math><mi>x</mi></math> uses</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>l</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo lspace="0.2778em" rspace="0em">⊕︎</mo><mo lspace="0em">=</mo><mi>x</mi><mo separator="true">,</mo><mspace width="2em"></mspace><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>r</mi><mo>+</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo lspace="0.2778em" rspace="0em">⊕︎</mo><mo lspace="0em">=</mo><mi>x</mi><mi>.</mi></mrow></math></div>
+<p>The closing event uses the same value because <math><mrow><mi>x</mi><mo>⊕︎</mo><mi>x</mi><mo>=</mo><mn>0</mn></mrow></math>.</p>
+<p>When I XOR the array prefix, an event at <math><mi>j</mi></math> appears <math><mrow><mi>i</mi><mo>−</mo><mi>j</mi><mo>+</mo><mn>1</mn></mrow></math> times. An even number of appearances cancels. An odd number survives. Consequently,</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><msub><mi>P</mi><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">⊕︎</mo></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mrow><munder><mo movablelimits="false">⨁</mo><mstyle scriptlevel="1"><mtable class="tml-small"><mtr><mtd style="padding-left:0em;padding-right:0em;"><mrow><mn>1</mn><mo>≤</mo><mi>j</mi><mo>≤</mo><mi>i</mi></mrow></mtd></mtr><mtr><mtd style="padding-left:0em;padding-right:0em;"><mrow><mi>j</mi><mo>≡</mo><mi>i</mi><mo></mo><mspace width="0.4444em"></mspace><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mpadded lspace="0"><mi>mod</mi></mpadded><mspace width="0.3333em"></mspace><mn>2</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></mtd></mtr></mtable></mstyle></munder></mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mi>.</mi></mrow></math></div>
+<p>Only events with the same index parity as <math><mi>i</mi></math> survive. Store events at even indices in one XOR BIT and events at odd indices in another. Query the tree matching <math><mi>i</mi></math>’s parity.</p>
+<figure class="article-code"><figcaption><span>text</span><div><button type="button" data-copy-code="article-code-5">Copy code</button></div></figcaption><pre id="article-code-5" tabindex="0"><code>prefixXor(i) = (i is odd ? odd.prefix(i) : even.prefix(i))
+rangeXor(l, r) = prefixXor(r) XOR prefixXor(l - 1)</code></pre></figure>
+<p>This is the XOR counterpart of the constant-weight construction. It is still a difference-array argument; the repeated appearances now reduce by parity rather than becoming an integer multiplier.</p>
+<h2 id="a-weighted-xor-version" tabindex="-1">A weighted XOR version</h2>
+<p>I cannot retain ordinary multiplication and merely replace <code>+</code> with <code>^</code>. Carries make ordinary multiplication fail to distribute over XOR in general.</p>
+<p>Bitwise AND does have the property needed here:</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>a</mi><mo lspace="0.2222em" rspace="0.2222em">&amp;</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>b</mi><mo>⊕︎</mo><mi>c</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>a</mi><mo lspace="0.2222em" rspace="0.2222em">&amp;</mo><mi>b</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>⊕︎</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>a</mi><mo lspace="0.2222em" rspace="0.2222em">&amp;</mo><mi>c</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>.</mi></mrow></math></div>
+<p>For fixed-width unsigned bit vectors, consider</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>A</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo lspace="0.2222em" rspace="0.2222em">&amp;</mo><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mrow><munderover><mo movablelimits="false">⨁</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>t</mi></munderover></mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><mi>.</mi></mrow></math></div>
+<p>An update on <math><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>l</mi><mo separator="true">,</mo><mi>r</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></math> now means <code>A[t] ^= (x &amp; f[t])</code>. Define the fixed prefix mask</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>M</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mrow><munderover><mo movablelimits="false">⨁</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>i</mi></munderover></mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>.</mi></mrow></math></div>
+<p>Reversing the order of XOR aggregation gives</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mtable displaystyle="true" class="tml-jot"><mtr><mtd class="tml-right" style="padding-left:0em;padding-right:0em;"><mrow><msub><mi>P</mi><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">⊕︎</mo></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></mtd><mtd class="tml-left" style="padding-left:0em;padding-right:0em;"><mrow><mo>=</mo><mrow><munderover><mo movablelimits="false">⨁</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>i</mi></munderover></mrow><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo lspace="0.2222em" rspace="0.2222em">&amp;</mo><mrow><munderover><mo movablelimits="false">⨁</mo><mrow><mi>t</mi><mo>=</mo><mi>j</mi></mrow><mi>i</mi></munderover></mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo fence="true" form="postfix" stretchy="true">)</mo></mrow></mrow></mtd></mtr><mtr><mtd class="tml-right" style="padding-left:0em;padding-right:0em;"><mrow></mrow></mtd><mtd class="tml-left" style="padding-left:0em;padding-right:0em;"><mrow><mo>=</mo><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mi>M</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo lspace="0.2222em" rspace="0.2222em">&amp;</mo><mrow><munderover><mo movablelimits="false">⨁</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>i</mi></munderover></mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><mo>⊕︎</mo><mrow><munderover><mo movablelimits="false">⨁</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>i</mi></munderover></mrow><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mi>M</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo lspace="0.2222em" rspace="0.2222em">&amp;</mo><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><mi>.</mi></mrow></mtd></mtr></mtable></math></div>
+<p>So the same two-aggregate layout works:</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow scriptlevel="0" displaystyle="true" style="padding:3pt;border:1px solid;"><mrow><msub><mi>P</mi><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">⊕︎</mo></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mi>M</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo lspace="0.2222em" rspace="0.2222em">&amp;</mo><msub><mi>B</mi><mn>1</mn></msub><mi>.</mi><mspace width="0.1667em"></mspace><mi>xor</mi><mo>⁡</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><mo>⊕︎</mo><msub><mi>B</mi><mn>2</mn></msub><mi>.</mi><mspace width="0.1667em"></mspace><mi>xor</mi><mo>⁡</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></mrow></math></div>
+<p>The logical stored values are <math><mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></mrow></math> and <math><mrow><mi>M</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo lspace="0.2222em" rspace="0.2222em">&amp;</mo><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></mrow></math>. Both prefix operations inside the BITs are XOR, not arithmetic addition.</p>
+<h3 id="a-concrete-weighted-xor-update" tabindex="-1">A concrete weighted XOR update</h3>
+<p>Let <math><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mi>t</mi></mrow></math> as an unsigned mask, and apply <code>A[t] ^= (3 &amp; t)</code> on <math><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mn>2,5</mn><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></math>. The changed values are <math><mn>2,3,0,1</mn></math>; their XOR is <math><mn>0</mn></math>.</p>
+<p>The endpoint events are <math><mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mn>2</mn><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>=</mo><mn>3</mn></mrow></math> and <math><mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mn>6</mn><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>=</mo><mn>3</mn></mrow></math>. For prefix <math><mn>4</mn></math>, <math><mrow><mi>M</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>4</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mn>1</mn><mo>⊕︎</mo><mn>2</mn><mo>⊕︎</mo><mn>3</mn><mo>⊕︎</mo><mn>4</mn><mo>=</mo><mn>4</mn></mrow></math>. The first coefficient prefix is <math><mn>3</mn></math>, and the correction is <math><mrow><mi>M</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo lspace="0.2222em" rspace="0.2222em">&amp;</mo><mn>3</mn><mo>=</mo><mn>1</mn></mrow></math>. The result is</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>4</mn><mo lspace="0.2222em" rspace="0.2222em">&amp;</mo><mn>3</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>⊕︎</mo><mn>1</mn><mo>=</mo><mn>1</mn><mo separator="true">,</mo></mrow></math></div>
+<p>matching <math><mrow><mn>2</mn><mo>⊕︎</mo><mn>3</mn><mo>⊕︎</mo><mn>0</mn></mrow></math>.</p>
+<p>At prefix <math><mn>5</mn></math>, the result is zero. At prefix <math><mn>6</mn></math>, both endpoint events have canceled the coefficient, but the correction still preserves the XOR of the changed interval. The update’s representation ends; its already-accumulated prefix contribution does not disappear.</p>
+<p>The prefix XOR of <math><mrow><mn>1,2</mn><mo separator="true">,</mo><mi>…</mi><mo separator="true">,</mo><mi>i</mi></mrow></math> can be found from the familiar four-case pattern depending on <math><mrow><mi>i</mi><mo lspace="0.2222em" rspace="0.2222em">mod</mo><mn>4</mn></mrow></math>, or just precomputed. A closed form is optional here too.</p>
+<figure class="article-code"><figcaption><span>cpp</span><div><button type="button" data-expand-code="article-code-6" aria-expanded="false">Show all code</button><button type="button" data-copy-code="article-code-6">Copy code</button></div></figcaption><pre id="article-code-6" tabindex="0"><code>#pragma once
+#include &lt;cassert&gt;
+#include &lt;cstdint&gt;
+#include &lt;vector&gt;
+
+class XorFenwick {
+    int n;
+    std::vector&lt;std::uint64_t&gt; bit;
+public:
+    explicit XorFenwick(int size) : n(size), bit(size + 1, 0) {}
+    void toggle(int index, std::uint64_t value) {
+        assert(1 &lt;= index &amp;&amp; index &lt;= n);
+        for (int i = index; i &lt;= n; i += i &amp; -i) bit[i] ^= value;
+    }
+    std::uint64_t prefix(int index) const {
+        assert(0 &lt;= index &amp;&amp; index &lt;= n);
+        std::uint64_t result = 0;
+        for (int i = index; i &gt; 0; i -= i &amp; -i) result ^= bit[i];
+        return result;
+    }
+};
+
+class FunctionalRangeXor {
+    int n;
+    XorFenwick coefficient, correction;
+    std::vector&lt;std::uint64_t&gt; g;
+    void event(int j, std::uint64_t x) {
+        if (j == n + 1) return;
+        coefficient.toggle(j, x);
+        correction.toggle(j, g[j - 1] &amp; x);
+    }
+public:
+    // f[0] is unused. Values are fixed-width unsigned masks.
+    explicit FunctionalRangeXor(const std::vector&lt;std::uint64_t&gt;&amp; f)
+        : n(static_cast&lt;int&gt;(f.size()) - 1),
+          coefficient(n), correction(n), g(n + 1, 0) {
+        assert(n &gt;= 1);
+        for (int i = 1; i &lt;= n; ++i) g[i] = g[i - 1] ^ f[i];
+    }
+    // A[t] ^= (x &amp; f[t]) for l &lt;= t &lt;= r.
+    void rangeToggle(int l, int r, std::uint64_t x) {
+        assert(1 &lt;= l &amp;&amp; l &lt;= r &amp;&amp; r &lt;= n);
+        event(l, x);
+        event(r + 1, x);
+    }
+    std::uint64_t prefix(int i) const {
+        assert(0 &lt;= i &amp;&amp; i &lt;= n);
+        return (g[i] &amp; coefficient.prefix(i)) ^ correction.prefix(i);
+    }
+    std::uint64_t rangeXor(int l, int r) const {
+        assert(1 &lt;= l &amp;&amp; l &lt;= r &amp;&amp; r &lt;= n);
+        return prefix(r) ^ prefix(l - 1);
+    }
+};
+
+</code></pre></figure>
+<p><a href="/writing/files/weighted-range-xor.hpp">Download the XOR header</a>.</p>
+<h2 id="beyond-masks-xor-linear-transformations" tabindex="-1">Beyond masks: XOR-linear transformations</h2>
+<p>AND by a fixed mask is one example of a transformation that preserves XOR. The broader requirement is</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><msub><mi>T</mi><mi>t</mi></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo>⊕︎</mo><mi>y</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><msub><mi>T</mi><mi>t</mi></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>⊕︎</mo><msub><mi>T</mi><mi>t</mi></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>y</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>.</mi></mrow></math></div>
+<p>Suppose</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>A</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>t</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo>=</mo><msub><mi>T</mi><mi>t</mi></msub><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mrow><munderover><mo movablelimits="false">⨁</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>t</mi></munderover></mrow><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><mi>.</mi></mrow></math></div>
+<p>Define the prefix of transformations pointwise:</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><msub><mi>H</mi><mi>i</mi></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mrow><munderover><mo movablelimits="false">⨁</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>i</mi></munderover></mrow><msub><mi>T</mi><mi>t</mi></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>.</mi></mrow></math></div>
+<p>The event argument gives</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><msub><mi>P</mi><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">⊕︎</mo></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><msub><mi>H</mi><mi>i</mi></msub><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><msub><mi>B</mi><mn>1</mn></msub><mi>.</mi><mspace width="0.1667em"></mspace><mi>xor</mi><mo>⁡</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><mo>⊕︎</mo><msub><mi>B</mi><mn>2</mn></msub><mi>.</mi><mspace width="0.1667em"></mspace><mi>xor</mi><mo>⁡</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo separator="true">,</mo></mrow></math></div>
+<p>where the second tree logically stores <math><mrow><msub><mi>H</mi><mrow><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math>.</p>
+<p>This is useful only if applying <math><msub><mi>H</mi><mi>i</mi></msub></math> and obtaining the weighted events is efficient. Naming a prefix of transformations does not make an expensive transformation cheap.</p>
+<p>For a fixed word width <math><mi>W</mi></math> and valid shift counts <math><mrow><mn>0</mn><mo>≤</mo><mi>k</mi><mo>&lt;</mo><mi>W</mi></mrow></math>:</p>
+<div class="article-table-scroll" tabindex="0" role="region" aria-label="Article table"><table>
+<thead>
+<tr>
+<th>Transformation</th>
+<th>Preserves XOR?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AND with a fixed mask</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Fixed logical left or right shift of an unsigned word</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Fixed rotation or permutation of bit positions</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Bit reversal</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><math><mrow><mi>x</mi><mo>⊕︎</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo>≪</mo><mi>k</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Multiplication by <math><msup><mn>2</mn><mi>k</mi></msup></math> modulo <math><msup><mn>2</mn><mi>W</mi></msup></math></td>
+<td>Yes; it is the unsigned left-shift map</td>
+</tr>
+<tr>
+<td>Ordinary multiplication by <math><mn>3</mn></math></td>
+<td>No, in general</td>
+</tr>
+<tr>
+<td>Ordinary addition of a nonzero constant</td>
+<td>No, in general</td>
+</tr>
+</tbody></table>
+</div>
+<p>For example, <math><mrow><mn>3</mn><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo>⊕︎</mo><mn>2</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mn>9</mn></mrow></math>, while <math><mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>3</mn><mo>⋅</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>⊕︎</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>3</mn><mo>⋅</mo><mn>2</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mn>3</mn><mo>⊕︎</mo><mn>6</mn><mo>=</mo><mn>5</mn></mrow></math>. This is already a counterexample in an unsigned word wide enough to contain these values.</p>
+<p>A Fibonacci number appearing in an XOR problem does not automatically make the earlier arithmetic decomposition valid. The operations used to combine terms must still obey the required distributive law.</p>
+<h2 id="why-xor-updates-and-sum-queries-need-another-approach" tabindex="-1">Why XOR updates and sum queries need another approach</h2>
+<p>Now change the query to an ordinary arithmetic sum while keeping range XOR updates. The XOR prefix identity no longer answers the question.</p>
+<p>Two arrays can have the same XOR and different sums: <math><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mn>1,1</mn><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></math> and <math><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mn>0,0</mn><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></math> both have XOR zero, but their sums are <math><mn>2</mn></math> and <math><mn>0</mn></math>.</p>
+<p>A common approach is to maintain, for every bit <math><mi>b</mi></math>, the number of elements with that bit set in a segment. If an update toggles bit <math><mi>b</mi></math> across a segment of length <math><mi>L</mi></math>, then</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><msub><mi>count</mi><mi>b</mi></msub><mo>⁡</mo><mspace width="0.1667em"></mspace><mo stretchy="false">←</mo><mi>L</mi><mo>−</mo><msub><mi>count</mi><mi>b</mi></msub><mo>⁡</mo><mi>.</mi></mrow></math></div>
+<p>The arithmetic sum is reconstructed as</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>sum</mi><mo>⁡</mo><mspace width="0.1667em"></mspace><mo>=</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>b</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>W</mi><mo>−</mo><mn>1</mn></mrow></munderover></mrow><msup><mn>2</mn><mi>b</mi></msup><mspace width="0.1667em"></mspace><msub><mi>count</mi><mi>b</mi></msub><mo>⁡</mo><mi>.</mi></mrow></math></div>
+<p>A lazy segment tree can maintain these counts and pending XOR masks in <math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>W</mi><mrow><mspace width="0.1667em"></mspace><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math> per operation. <a href="https://codeforces.com/problemset/problem/242/E" target="_blank" rel="noopener">Codeforces 242E, XOR on Segment<span class="sr-only"> (opens in a new tab)</span></a>, is a relevant problem for this distinction.</p>
+<p>The lesson for me is to write down the update and query operations separately before borrowing a formula. Similar-looking bitwise expressions can require very different data structures.</p>
+<h2 id="the-algebra-underneath-the-construction" tabindex="-1">The algebra underneath the construction</h2>
+<p>The arithmetic version works over ordinary integers and over modular arithmetic because addition has inverses and multiplication distributes over addition. Fixed-width bit vectors with XOR as addition and AND as multiplication form another example: a Boolean ring.</p>
+<p>Using <math><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">⊕︎</mo></math> for the additive operation, <math><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">⊗</mo></math> for a compatible product, and <math><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">⊖</mo></math> for subtraction by an additive inverse, the same identity is</p>
+<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>⊗</mo><msub><mi>B</mi><mn>1</mn></msub><mi>.</mi><mspace width="0.1667em"></mspace><mi>prefix</mi><mo>⁡</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>⊖</mo><msub><mi>B</mi><mn>2</mn></msub><mi>.</mi><mspace width="0.1667em"></mspace><mi>prefix</mi><mo>⁡</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>i</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo separator="true">,</mo></mrow></math></div>
+<p>with correction values <math><mrow><mi>G</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>⊗</mo><mi>d</mi><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mi>j</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></mrow></math>.</p>
+<p>Commutative rings provide a sufficient setting. The transformation viewpoint is broader still: the query values can live in an abelian group, with fixed additive transformations acting on the coefficient group. What matters in the derivation is that contributions can be regrouped, the transformation preserves addition, and a prefix contribution can be removed using an inverse.</p>
+<p>This explains why a direct replacement with OR, AND aggregation, minimum, or maximum does not give the same arbitrary-range formula. Those operations do not supply the needed additive inverse. Other Fenwick variants or other data structures may still solve restricted versions; the cancellation argument here is what fails.</p>
+<h2 id="testing-the-idea-instead-of-trusting-the-shape" tabindex="-1">Testing the idea instead of trusting the shape</h2>
+<p>A formula looking similar to another formula was my starting clue, not a correctness argument. The proof above establishes the identity; small exhaustive and randomized checks are useful for catching indexing and implementation mistakes.</p>
+<p>The accompanying test program compares the data structures against explicit arrays. It covers:</p>
+<ul>
+<li>Fixed constant, linear, square, cubic, Fibonacci, and arbitrary signed bases.</li>
+<li>Overlapping updates, negative coefficients, empty prefixes, single-element ranges, and closing events at the end of the array.</li>
+<li>AP decomposition into the constant and linear bases.</li>
+<li>Shifted Fibonacci updates, including the smallest left endpoint and arithmetic modulo <math><mrow><msup><mn>10</mn><mn>9</mn></msup><mo>+</mo><mn>9</mn></mrow></math>.</li>
+<li>Independent correction trees versus a combined correction tree.</li>
+<li>The XOR/AND construction, ordinary range XOR, and an example using shift transformations.</li>
+</ul>
+<div class="article-verification"><strong>168,361 comparisons passed in the C++17 test program.</strong><p>Deterministic seed: <code>0xF311B17</code>. The checks include 36,961 shifted-Fibonacci identities and 2,400 modular update/query comparisons. These checks validate the implementation against the explicit-array oracle; the derivation supplies the proof.</p></div><p><a href="/writing/files/functional-bit-tests.cpp">Download the C++ test program</a>, alongside the two headers linked above. It compiles as C++17. The tests use deliberately bounded integer cases and a modular type where large Fibonacci indices are needed; they do not rely on signed overflow.</p>
+<h2 id="when-i-would-reach-for-this-pattern" tabindex="-1">When I would reach for this pattern</h2>
+<p>My checklist is now:</p>
+<ol>
+<li>Can I express the update as a small combination of fixed position-dependent functions?</li>
+<li>Do the query-dependent coefficients change only at interval endpoints?</li>
+<li>Can I obtain each fixed function’s prefix efficiently?</li>
+<li>Does the aggregation support the distributivity and cancellation used in the proof?</li>
+<li>Are the number sizes, indexing conventions, and initial array handled correctly?</li>
+</ol>
+<p>If those conditions hold, the BITs are maintaining a few coefficient aggregates, not trying to recreate every updated element.</p>
+<p>The construction does not automatically handle range assignment, multiplication of the existing array by a query value, an arbitrary changing basis, or every nonlinear update. A different representation may sometimes recover a useful structure, but that requires another derivation.</p>
+<p>What I wanted from this exercise was a way to decide <strong>what belongs in the trees</strong>. For constants, the prefix weight is an index. For linear terms, it is triangular. For Fibonacci terms, it is a shifted Fibonacci prefix. For XOR-linear operations, it is a prefix mask or a prefix transformation.</p>
+<p>The reusable step is to follow one difference event, sum its contribution from where it starts, and separate the part that depends on the query endpoint from the part that belongs to the event. That is the pattern I want to recognize the next time a range-update problem looks unfamiliar.</p>
+<h2 id="references-and-related-problems" tabindex="-1">References and related problems</h2>
+<ul>
+<li><a href="https://cp-algorithms.com/data_structures/fenwick.html#range-operations" target="_blank" rel="noopener">CP-Algorithms: Fenwick tree range operations<span class="sr-only"> (opens in a new tab)</span></a> — the standard difference-array and two-tree starting point.</li>
+<li><a href="https://dlmf.nist.gov/2.10#E9" target="_blank" rel="noopener">NIST DLMF, summation by parts<span class="sr-only"> (opens in a new tab)</span></a> — the related discrete summation identity.</li>
+<li><a href="https://cses.fi/problemset/task/1736/" target="_blank" rel="noopener">CSES: Polynomial Queries<span class="sr-only"> (opens in a new tab)</span></a> — an arithmetic-progression update problem.</li>
+<li><a href="https://codeforces.com/problemset/problem/446/C" target="_blank" rel="noopener">Codeforces 446C: DZY Loves Fibonacci Numbers<span class="sr-only"> (opens in a new tab)</span></a> — a related shifted-Fibonacci range-update problem.</li>
+<li><a href="https://codeforces.com/problemset/problem/242/E" target="_blank" rel="noopener">Codeforces 242E: XOR on Segment<span class="sr-only"> (opens in a new tab)</span></a> — XOR updates paired with arithmetic-sum queries.</li>
+</ul>
+</div><footer class="article-end"><p>If you’d like to discuss this idea, <a href="/#/contact">get in touch</a>. There’s also an interactive Fenwick example on my <a href="/#/cp">C++ page</a>.</p><a href="/#/writing" class="text-link">Back to writing</a></footer></article></main><footer class="footer"><a class="brand" href="#/">Aditya Kumar</a><p>Aditya Kumar · 2026</p><div id="footer-webring"></div><div class="footer-actions"><a href="https://github.com/DefineAditya">GitHub</a><a href="https://codeforces.com/profile/define_aditya">Codeforces</a><button id="terminal-open" aria-label="Open portfolio terminal">Terminal <kbd>`</kbd></button></div><small>© 2026 Aditya Kumar</small></footer><dialog id="terminal" aria-labelledby="terminal-title"><div class="terminal-head"><h2 id="terminal-title"><!-- @license lucide-static v0.468.0 - ISC -->
+<!-- @license lucide-static v0.468.0 - ISC -->
+<svg class="icon lucide lucide-square-terminal" aria-hidden="true" focusable="false"
+
+  xmlns="http://www.w3.org/2000/svg"
+
+
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m7 11 2-2-2-2" />
+  <path d="M11 13h4" />
+  <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+</svg>
+
+ aditya@portfolio <span>~</span></h2><button id="terminal-close" aria-label="Close terminal"><!-- @license lucide-static v0.468.0 - ISC -->
+<!-- @license lucide-static v0.468.0 - ISC -->
+<svg class="icon lucide lucide-x" aria-hidden="true" focusable="false"
+
+  xmlns="http://www.w3.org/2000/svg"
+
+
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</svg>
+
+</button></div><div id="terminal-log" role="log" aria-live="polite"><p class="terminal-greeting">Welcome to my corner of the web.</p><p>Type <b>help</b>, click a command, or try <b>matrix</b>.</p></div><div class="terminal-quick" aria-label="Terminal commands"><button data-command="help">help</button><button data-command="whoami">whoami</button><button data-command="projects">projects</button><button data-command="cp">cp</button><button data-command="matrix"><!-- @license lucide-static v0.468.0 - ISC -->
+<!-- @license lucide-static v0.468.0 - ISC -->
+<svg class="icon lucide lucide-sparkles" aria-hidden="true" focusable="false"
+
+  xmlns="http://www.w3.org/2000/svg"
+
+
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+  <path d="M20 3v4" />
+  <path d="M22 5h-4" />
+  <path d="M4 17v2" />
+  <path d="M5 18H3" />
+</svg>
+
+matrix</button><button data-command="clear">clear</button></div><form id="terminal-form"><label for="command">visitor $</label><input aria-label="Terminal command" id="command" autocomplete="off" spellcheck="false"><button aria-label="Run command"><!-- @license lucide-static v0.468.0 - ISC -->
+<!-- @license lucide-static v0.468.0 - ISC -->
+<svg class="icon lucide lucide-chevron-right" aria-hidden="true" focusable="false"
+
+  xmlns="http://www.w3.org/2000/svg"
+
+
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m9 18 6-6-6-6" />
+</svg>
+
+ Run</button></form></dialog><button class="terminal-fab" data-open-terminal><!-- @license lucide-static v0.468.0 - ISC -->
+<!-- @license lucide-static v0.468.0 - ISC -->
+<svg class="icon lucide lucide-square-terminal" aria-hidden="true" focusable="false"
+
+  xmlns="http://www.w3.org/2000/svg"
+
+
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m7 11 2-2-2-2" />
+  <path d="M11 13h4" />
+  <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+</svg>
+
+<span>Terminal</span></button><div id="toast" role="status"></div></body></html>

@@ -1,0 +1,20 @@
+import {posts} from './posts-index.js';
+const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+export function writingPage(){return `<header class="page-heading"><h1>Writing</h1><p class="lede">Notes from problems I’ve worked through and ideas I wanted to understand properly.</p></header><section class="writing-list" aria-label="Articles">${posts.map(post=>`<article class="writing-entry"><div class="writing-entry-meta"><span>${post.tags.map(safe).join(' · ')}</span><span>About ${post.readingMinutes} min read</span></div><h2><a href="${post.path}">${safe(post.title)}</a></h2><p>${safe(post.description)}</p><a class="text-link" href="${post.path}">Read the full article</a></article>`).join('')}</section>`;}
+export function bindWriting(){
+ const article=document.querySelector('[data-writing-article]');if(!article)return()=>{};
+ let destroyed=false,frame=0,cleanup=()=>{};
+ const update=()=>{frame=0;if(destroyed)return;const start=article.getBoundingClientRect().top+scrollY,end=start+article.offsetHeight-innerHeight,percentage=Math.round(Math.max(0,Math.min(100,(scrollY-start)/Math.max(1,end-start)*100)));const progress=article.querySelector('[data-reading-progress]');progress.setAttribute('aria-valuenow',String(percentage));article.querySelector('[data-progress-fill]').style.width=percentage+'%';article.querySelector('[data-progress-label]').textContent=percentage+'%';};
+ const scroll=()=>{if(!frame)frame=requestAnimationFrame(update);};
+ article.querySelector('[data-open-contents]').onclick=()=>{const toc=article.querySelector('.article-toc');toc.open=true;toc.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});toc.querySelector('summary').focus({preventScroll:true});};
+ article.querySelector('[data-print-article]').onclick=()=>window.print();
+ article.querySelectorAll('[data-copy-code]').forEach(button=>button.onclick=async()=>{const pre=document.getElementById(button.dataset.copyCode);try{await navigator.clipboard.writeText(pre.textContent);button.textContent='Copied';article.querySelector('#writing-copy-status').textContent='Code copied.';}catch{const selection=getSelection(),range=document.createRange();range.selectNodeContents(pre);selection.removeAllRanges();selection.addRange(range);article.querySelector('#writing-copy-status').textContent='Code selected. Use your device’s copy action.';}});
+ article.querySelectorAll('[data-expand-code]').forEach(button=>button.onclick=()=>{const pre=document.getElementById(button.dataset.expandCode),open=button.getAttribute('aria-expanded')!=='true';pre.classList.toggle('is-expanded',open);button.setAttribute('aria-expanded',String(open));button.textContent=open?'Collapse code':'Show all code';scroll();});
+ window.addEventListener('scroll',scroll,{passive:true});window.addEventListener('resize',scroll);update();
+ if(article.querySelector('#functional-output'))import('./functional-bit-model.js').then(({functionalExample,exampleOutput})=>{
+  if(destroyed)return;const controls=article.querySelector('.functional-controls');
+  const recalculate=()=>{const output=article.querySelector('#functional-output');try{const value=id=>{const input=article.querySelector('#'+id);if(input.value.trim()==='')throw Error('Complete each input to update the example.');return Number(input.value);};const model=functionalExample({basis:article.querySelector('#functional-basis').value,l:value('functional-left'),r:value('functional-right'),c:value('functional-coefficient'),i:value('functional-prefix')});output.removeAttribute('role');output.innerHTML=exampleOutput(model);}catch(e){output.textContent=e.message;output.setAttribute('role','status');}scroll();};
+  controls.addEventListener('input',recalculate);cleanup=()=>controls.removeEventListener('input',recalculate);
+ });
+ return()=>{destroyed=true;cancelAnimationFrame(frame);cleanup();window.removeEventListener('scroll',scroll);window.removeEventListener('resize',scroll);};
+}
