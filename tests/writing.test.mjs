@@ -44,7 +44,7 @@ test('article is complete static HTML with accessible math and clean metadata',(
   const schema=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(schema['@type'],'BlogPosting');
   assert.equal(schema.url,canonical);assert.equal(schema.author.name,'Aditya Kumar');
-  assert.ok(html.includes('168,361 comparisons passed'));
+  assert.ok(!html.includes('article-verification')&&!html.includes('Testing the idea instead of trusting the shape'));
   const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(new Set(ids).size,ids.length,'IDs must be unique for section links and controls');
   for(const match of html.matchAll(new RegExp('href="'+post.path+'#([^" ]+)"','g')))assert.ok(ids.includes(match[1]));

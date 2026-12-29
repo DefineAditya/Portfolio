@@ -406,7 +406,7 @@ Only differences of the antiderivative matter. Omitting a constant consistently 
 
 This implementation maintains one fixed basis function. The dynamic array starts at zero. It precomputes the basis prefix once and stores the two event aggregates.
 
-The type `T` needs zero construction, addition, subtraction, and multiplication. With `long long`, **every intermediate value must fit**, including the products stored in the correction tree. For a modular problem, `T` can be a modular-number type with normalized subtraction; the test program linked below includes one for $10^9+9$.
+The type `T` needs zero construction, addition, subtraction, and multiplication. With `long long`, **every intermediate value must fit**, including the products stored in the correction tree. For a modular problem, `T` can be a modular-number type with normalized subtraction.
 
 <!-- include:weighted-range-bit.hpp -->
 
@@ -427,204 +427,75 @@ The API deliberately rejects index zero for an event. A Fenwick update loop usin
 
 [Download the arithmetic header](/writing/files/weighted-range-bit.hpp).
 
-## The XOR question changes the algebra
+## What changes for XOR
 
-After seeing the arithmetic pattern, my next question was whether the same idea could handle XOR updates.
+My next question was whether the same pattern could handle XOR. The important distinction is between **XOR queries** and **arithmetic-sum queries**.
 
-The first thing I had to separate was the update operation from the query operation. **XOR updates with XOR queries** and **XOR updates with arithmetic-sum queries** are different problems.
-
-For ordinary range XOR updates, define
-
-$$
-D[t]=\bigoplus_{j=1}^{t}d[j],\qquad A[t]=D[t].
-$$
-
-Toggling every position of $[l,r]$ by a mask $x$ uses
+For ordinary range XOR, the endpoint events are
 
 $$
 d[l]\mathrel{\oplus}=x,\qquad d[r+1]\mathrel{\oplus}=x.
 $$
 
-The closing event uses the same value because $x\oplus x=0$.
-
-When I XOR the array prefix, an event at $j$ appears $i-j+1$ times. An even number of appearances cancels. An odd number survives. Consequently,
+Both use the same mask because $x\oplus x=0$. In a prefix ending at $i$, an event at $j$ appears $i-j+1$ times. Even repetitions cancel, leaving
 
 $$
 P_{\oplus}(i)=\bigoplus_{\substack{1\le j\le i\\j\equiv i\pmod 2}}d[j].
 $$
 
-Only events with the same index parity as $i$ survive. Store events at even indices in one XOR BIT and events at odd indices in another. Query the tree matching $i$’s parity.
+So two XOR BITs, one for each index parity, are enough. Query the tree matching $i$'s parity; an interval answer is $P_{\oplus}(r)\oplus P_{\oplus}(l-1)$.
 
-```text
-prefixXor(i) = (i is odd ? odd.prefix(i) : even.prefix(i))
-rangeXor(l, r) = prefixXor(r) XOR prefixXor(l - 1)
-```
+### Keeping the weighted version
 
-This is the XOR counterpart of the constant-weight construction. It is still a difference-array argument; the repeated appearances now reduce by parity rather than becoming an integer multiplier.
-
-## A weighted XOR version
-
-I cannot retain ordinary multiplication and merely replace `+` with `^`. Carries make ordinary multiplication fail to distribute over XOR in general.
-
-Bitwise AND does have the property needed here:
+Ordinary multiplication does not distribute over XOR, but bitwise AND does:
 
 $$
-a\mathbin{\&}(b\oplus c)
-=(a\mathbin{\&}b)\oplus(a\mathbin{\&}c).
+a\mathbin{\&}(b\oplus c)=(a\mathbin{\&}b)\oplus(a\mathbin{\&}c).
 $$
 
-For fixed-width unsigned bit vectors, consider
+For fixed-width unsigned masks, let
 
 $$
-A[t]=f(t)\mathbin{\&}\left(\bigoplus_{j=1}^{t}d[j]\right).
+A[t]=f(t)\mathbin{\&}\left(\bigoplus_{j=1}^{t}d[j]\right),\qquad M(i)=\bigoplus_{t=1}^{i}f(t).
 $$
 
-An update on $[l,r]$ now means `A[t] ^= (x & f[t])`. Define the fixed prefix mask
+The update XORs each $A[t]$ with $x\mathbin{\&}f(t)$ on $[l,r]$. Following one event gives its prefix contribution as $d[j]\mathbin{\&}(M(i)\oplus M(j-1))$. Distributing AND across XOR gives
 
 $$
-M(i)=\bigoplus_{t=1}^{i}f(t).
+\boxed{P_{\oplus}(i)=\left(M(i)\mathbin{\&}B_1.\operatorname{xor}(i)\right)\oplus B_2.\operatorname{xor}(i)}.
 $$
 
-Reversing the order of XOR aggregation gives
+The trees logically store $d[j]$ and $M(j-1)\mathbin{\&}d[j]$. Their aggregates are XOR, and the same event mask closes the interval at $r+1$.
 
-$$
-\begin{aligned}
-P_{\oplus}(i)
-&=\bigoplus_{j=1}^{i}\left(d[j]\mathbin{\&}\bigoplus_{t=j}^{i}f(t)\right)\\
-&=\left(M(i)\mathbin{\&}\bigoplus_{j=1}^{i}d[j]\right)
-\oplus\bigoplus_{j=1}^{i}\left(M(j-1)\mathbin{\&}d[j]\right).
-\end{aligned}
-$$
+For example, with $f(t)=t$ and mask $3$ on $[2,5]$, the changed values are $2,3,0,1$. At prefix $4$, $M(4)=4$, the coefficient aggregate is $3$, and the correction is $1$. The formula gives $(4\mathbin{\&}3)\oplus1=1$, matching $2\oplus3\oplus0$.
 
-So the same two-aggregate layout works:
+[Download the C++ XOR implementation](/writing/files/weighted-range-xor.hpp).
 
-$$
-\boxed{P_{\oplus}(i)=\left(M(i)\mathbin{\&}B_1.\operatorname{xor}(i)\right)\oplus B_2.\operatorname{xor}(i)}
-$$
+### The condition behind the generalization
 
-The logical stored values are $d[j]$ and $M(j-1)\mathbin{\&}d[j]$. Both prefix operations inside the BITs are XOR, not arithmetic addition.
+AND by a fixed mask is one example of an XOR-linear transformation: $T_t(x\oplus y)=T_t(x)\oplus T_t(y)$. Fixed logical shifts of unsigned words and permutations of bit positions work too. Shift counts must stay within the word width.
 
-### A concrete weighted XOR update
-
-Let $f(t)=t$ as an unsigned mask, and apply `A[t] ^= (3 & t)` on $[2,5]$. The changed values are $2,3,0,1$; their XOR is $0$.
-
-The endpoint events are $d[2]=3$ and $d[6]=3$. For prefix $4$, $M(4)=1\oplus2\oplus3\oplus4=4$. The first coefficient prefix is $3$, and the correction is $M(1)\mathbin{\&}3=1$. The result is
-
-$$
-(4\mathbin{\&}3)\oplus1=1,
-$$
-
-matching $2\oplus3\oplus0$.
-
-At prefix $5$, the result is zero. At prefix $6$, both endpoint events have canceled the coefficient, but the correction still preserves the XOR of the changed interval. The update’s representation ends; its already-accumulated prefix contribution does not disappear.
-
-The prefix XOR of $1,2,\ldots,i$ can be found from the familiar four-case pattern depending on $i\bmod4$, or just precomputed. A closed form is optional here too.
-
-<!-- include:weighted-range-xor.hpp -->
-
-[Download the XOR header](/writing/files/weighted-range-xor.hpp).
-
-## Beyond masks: XOR-linear transformations
-
-AND by a fixed mask is one example of a transformation that preserves XOR. The broader requirement is
-
-$$
-T_t(x\oplus y)=T_t(x)\oplus T_t(y).
-$$
-
-Suppose
-
-$$
-A[t]=T_t\left(\bigoplus_{j=1}^{t}d[j]\right).
-$$
-
-Define the prefix of transformations pointwise:
-
-$$
-H_i(x)=\bigoplus_{t=1}^{i}T_t(x).
-$$
-
-The event argument gives
+For $A[t]=T_t(\bigoplus_{j\le t}d[j])$, define $H_i(x)=\bigoplus_{t=1}^{i}T_t(x)$. The same event argument yields
 
 $$
 P_{\oplus}(i)=H_i\left(B_1.\operatorname{xor}(i)\right)\oplus B_2.\operatorname{xor}(i),
 $$
 
-where the second tree logically stores $H_{j-1}(d[j])$.
+where the correction tree stores $H_{j-1}(d[j])$. This is useful only when the prefix transformation can be computed and applied efficiently.
 
-This is useful only if applying $H_i$ and obtaining the weighted events is efficient. Naming a prefix of transformations does not make an expensive transformation cheap.
+The distributive condition is essential: $3(1\oplus2)=9$, while $(3\cdot1)\oplus(3\cdot2)=5$. Replacing addition with XOR while retaining ordinary multiplication would break the argument.
 
-For a fixed word width $W$ and valid shift counts $0\le k<W$:
+### XOR updates with arithmetic-sum queries
 
-| Transformation | Preserves XOR? |
-| --- | --- |
-| AND with a fixed mask | Yes |
-| Fixed logical left or right shift of an unsigned word | Yes |
-| Fixed rotation or permutation of bit positions | Yes |
-| Bit reversal | Yes |
-| $x\oplus(x\ll k)$ | Yes |
-| Multiplication by $2^k$ modulo $2^W$ | Yes; it is the unsigned left-shift map |
-| Ordinary multiplication by $3$ | No, in general |
-| Ordinary addition of a nonzero constant | No, in general |
-
-For example, $3(1\oplus2)=9$, while $(3\cdot1)\oplus(3\cdot2)=3\oplus6=5$. This is already a counterexample in an unsigned word wide enough to contain these values.
-
-A Fibonacci number appearing in an XOR problem does not automatically make the earlier arithmetic decomposition valid. The operations used to combine terms must still obey the required distributive law.
-
-## Why XOR updates and sum queries need another approach
-
-Now change the query to an ordinary arithmetic sum while keeping range XOR updates. The XOR prefix identity no longer answers the question.
-
-Two arrays can have the same XOR and different sums: $[1,1]$ and $[0,0]$ both have XOR zero, but their sums are $2$ and $0$.
-
-A common approach is to maintain, for every bit $b$, the number of elements with that bit set in a segment. If an update toggles bit $b$ across a segment of length $L$, then
-
-$$
-\operatorname{count}_b\leftarrow L-\operatorname{count}_b.
-$$
-
-The arithmetic sum is reconstructed as
-
-$$
-\operatorname{sum}=\sum_{b=0}^{W-1}2^b\operatorname{count}_b.
-$$
-
-A lazy segment tree can maintain these counts and pending XOR masks in $O(W\log n)$ per operation. [Codeforces 242E, XOR on Segment](https://codeforces.com/problemset/problem/242/E), is a relevant problem for this distinction.
-
-The lesson for me is to write down the update and query operations separately before borrowing a formula. Similar-looking bitwise expressions can require very different data structures.
+That is a different problem: $[1,1]$ and $[0,0]$ have the same XOR but different sums. A lazy segment tree can instead track the set-bit count for each bit. Toggling a bit across $L$ elements changes its count from $c$ to $L-c$; the sum is reconstructed as $\sum_b 2^b\operatorname{count}_b$. This takes $O(W\log n)$ per operation for $W$ bits. [Codeforces 242E](https://codeforces.com/problemset/problem/242/E) is a related problem.
 
 ## The algebra underneath the construction
 
-The arithmetic version works over ordinary integers and over modular arithmetic because addition has inverses and multiplication distributes over addition. Fixed-width bit vectors with XOR as addition and AND as multiplication form another example: a Boolean ring.
+The common requirements are **distributivity and cancellation**. Integer and modular arithmetic provide them; fixed-width bit vectors with XOR as addition and AND as multiplication form another example, a Boolean ring.
 
-Using $\oplus$ for the additive operation, $\otimes$ for a compatible product, and $\ominus$ for subtraction by an additive inverse, the same identity is
+Commutative rings are a sufficient setting. The transformation viewpoint goes further: values can live in an abelian group, with fixed additive transformations acting on the coefficients. I need to regroup contributions, preserve the aggregation through the transformation, and remove a prefix using an inverse.
 
-$$
-P(i)=G(i)\otimes B_1.\operatorname{prefix}(i)\ominus B_2.\operatorname{prefix}(i),
-$$
-
-with correction values $G(j-1)\otimes d[j]$.
-
-Commutative rings provide a sufficient setting. The transformation viewpoint is broader still: the query values can live in an abelian group, with fixed additive transformations acting on the coefficient group. What matters in the derivation is that contributions can be regrouped, the transformation preserves addition, and a prefix contribution can be removed using an inverse.
-
-This explains why a direct replacement with OR, AND aggregation, minimum, or maximum does not give the same arbitrary-range formula. Those operations do not supply the needed additive inverse. Other Fenwick variants or other data structures may still solve restricted versions; the cancellation argument here is what fails.
-
-## Testing the idea instead of trusting the shape
-
-A formula looking similar to another formula was my starting clue, not a correctness argument. The proof above establishes the identity; small exhaustive and randomized checks are useful for catching indexing and implementation mistakes.
-
-The accompanying test program compares the data structures against explicit arrays. It covers:
-
-- Fixed constant, linear, square, cubic, Fibonacci, and arbitrary signed bases.
-- Overlapping updates, negative coefficients, empty prefixes, single-element ranges, and closing events at the end of the array.
-- AP decomposition into the constant and linear bases.
-- Shifted Fibonacci updates, including the smallest left endpoint and arithmetic modulo $10^9+9$.
-- Independent correction trees versus a combined correction tree.
-- The XOR/AND construction, ordinary range XOR, and an example using shift transformations.
-
-<!-- validation-report -->
-
-[Download the C++ test program](/writing/files/functional-bit-tests.cpp), alongside the two headers linked above. It compiles as C++17. The tests use deliberately bounded integer cases and a modular type where large Fibonacci indices are needed; they do not rely on signed overflow.
+That last requirement explains why directly substituting OR, AND aggregation, minimum, or maximum does not give the same arbitrary-range formula. Those operations do not have the inverse used here, although other data structures or restricted Fenwick variants may still apply.
 
 ## When I would reach for this pattern
 

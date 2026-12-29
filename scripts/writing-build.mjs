@@ -21,8 +21,6 @@ export function prepareWriting({root}){
   let markdown=fs.readFileSync(path.join(source,post.source),'utf8');
   markdown=markdown.replace(/<!-- include:([a-z0-9.-]+) -->/g,(_,name)=>'\n```cpp\n'+fs.readFileSync(path.join(source,'files',name),'utf8')+'\n```\n');
   markdown=markdown.replace('<!-- interactive:functional-bit -->',explorerView());
-  const total=Object.values(verification.checks).reduce((sum,value)=>sum+value,0);
-  markdown=markdown.replace('<!-- validation-report -->',`<div class="article-verification"><strong>${total.toLocaleString('en-US')} comparisons passed in the C++17 test program.</strong><p>Deterministic seed: <code>${verification.seed}</code>. The checks include ${verification.checks.fibonacci_identity_checks.toLocaleString('en-US')} shifted-Fibonacci identities and ${verification.checks.fibonacci_mod_checks.toLocaleString('en-US')} modular update/query comparisons. These checks validate the implementation against the explicit-array oracle; the derivation supplies the proof.</p></div>`);
   const lexer=new Marked({gfm:true});
   const renderMath=(text,display)=>{const math=temml.renderToString(text,{displayMode:display,throwOnError:true,trust:false});return display?`<div class="article-equation" tabindex="0" role="region" aria-label="Mathematical equation">${math}</div>\n`:math;};
   lexer.use({extensions:[

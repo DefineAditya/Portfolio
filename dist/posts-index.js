@@ -9,8 +9,8 @@ export const posts=[
       "Derivations"
     ],
     "path": "/writing/fenwick-range-generalization",
-    "wordCount": 3567,
-    "readingMinutes": 20,
-    "sectionCount": 19
+    "wordCount": 2939,
+    "readingMinutes": 17,
+    "sectionCount": 15
   }
 ];
