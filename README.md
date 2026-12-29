@@ -1,10 +1,10 @@
 # Aditya Kumar — independent portfolio
 
-This is the complete source and assets for the version 15 portfolio, prepared for your own GitHub repository and Vercel account. It runs as static HTML, CSS and browser JavaScript. No ChatGPT/Sites account, OpenAI API key, private service, database or runtime server is required. The Matrix game, project demos, themes, screenshots, résumé and Codeforces cache are included.
+This is the complete source and assets for the portfolio, prepared for your own GitHub repository and Vercel account. It runs as static HTML, CSS and browser JavaScript. No ChatGPT/Sites account, OpenAI API key, private service, database or runtime server is required. The Matrix game, project demos, themes, screenshots, résumé and Codeforces cache are included.
 
 ## Deploy with GitHub and Vercel
 
-1. Create a repository in your own GitHub account. Put the **contents of this folder** at its root: `package.json`, `vercel.json`, `site.config.json`, `scripts/` and `dist/`. Do not upload the entire surrounding workspace of screenshots, earlier projects and backups.
+1. Create a repository in your own GitHub account. Put the **contents of this folder** at its root: `package.json`, `vercel.json`, `site.config.json`, `scripts/`, `templates/`, `content/` and `dist/`. Do not upload the entire surrounding workspace of screenshots, earlier projects and backups.
 2. In Vercel, choose **Add New → Project** and import that repository. Grant Vercel access to the repository if asked. Use the repository root as the Root Directory.
 3. `vercel.json` supplies these settings: Framework Preset **Other**, Build Command **npm run build**, Output Directory **dist**, and dependency installation with **npm ci**. Leave Vercel system environment variables enabled. No secrets are needed. Deploy.
 4. Open the assigned `*.vercel.app` URL and try a project, the résumé and Matrix. Later pushes to the connected production branch will rebuild and deploy the site.
@@ -69,7 +69,11 @@ Without a configured public origin or Vercel environment, a local build uses `ht
 | Personal page and activity-calendar styles | `dist/personal-pages.css` |
 | Codeforces history and IST activity | `dist/cf-live.js`, `dist/rating-history.js`, `dist/activity-streak.js`, `dist/activity-calendar.js` |
 | Social links and footer webring handle | `dist/social-links.js` |
-| Navigation, routes and site behavior | `dist/portfolio.js` |
+| Shared document shell and navigation | `templates/shell.html` |
+| Static page definitions and case studies | `dist/page-views.js` |
+| Current learning topics | `dist/now-page.js` |
+| Browser enhancements and legacy bookmarks | `dist/portfolio.js`, `dist/legacy-routes.js` |
+| Document metadata and static generation | `scripts/render-page.mjs`, `scripts/build-site.mjs` |
 | Base layout and personal styling | `dist/portfolio.css`, `dist/personal.css` |
 | Matrix styling and progressive blur | `dist/matrix-*.css`, `dist/reference-theme.css` |
 | Matrix game and session | `dist/binary-game.js`, `dist/matrix-room.js`, `dist/matrix-mode.js` |
@@ -77,9 +81,9 @@ Without a configured public origin or Vercel environment, a local build uses `ht
 | Images, fonts, social preview | `dist/assets/` |
 | Résumé | Replace `dist/aditya-kumar-resume.pdf` |
 
-The individual CSS files are the sources. `dist/site.css`, the homepage content in `dist/index.html`, metadata, robots and sitemap are refreshed by the build. Edit view modules and source CSS, then rebuild rather than editing their generated copies. The static page shell/navigation are in `dist/index.html`. Commit `dist/` as well as `scripts/`: this project currently keeps source and generated files together there.
+The individual CSS files are the sources. `dist/site.css`, the homepage content in `dist/index.html`, metadata, robots and sitemap are refreshed by the build. Edit view modules and source CSS, then rebuild rather than editing their generated copies. The source page shell/navigation are in `templates/shell.html`. All HTML documents under `dist/` are generated. Commit `dist/` as well as `scripts/`: this project currently keeps source and generated files together there.
 
-The SPA uses `#/projects`, `#/about` and similar fragment routes. They work on static hosting and do not require a catch-all rewrite. Keep those links unless you intentionally change the router.
+Every page is a complete static document: `/projects`, `/projects/ccw`, `/cp`, `/about`, `/writing`, `/now` and `/contact`. Navigation uses normal links and browser history; JavaScript enhances the pages rather than rendering their contents. Vercel serves extensionless paths with `cleanUrls`; no SPA catch-all rewrite is used. Existing `/#/…` bookmarks redirect to their matching clean paths when JavaScript is available. The preview server follows the same path structure and returns a genuine 404 for missing pages.
 
 Writing sources are Markdown files under `content/writing/`, listed in `posts.json`. Run `npm run build` after editing a post. The article gets a static HTML page and clean URL under `/writing/`. Tags supply the keyword filters and related-post matching. Add an optional `publishedAt` field with the real publication date (`YYYY-MM-DD`) for chronological sorting; undated entries keep their metadata order after dated entries. The homepage features the two newest entries. Article footers recommend up to two other posts, prioritizing shared tags and using recency to order ties and fill remaining places. Recommendations stay hidden until another post exists. Section headings provide permanent links, and the desktop sidebar preference is stored locally. If you change the downloadable C++ examples, run `npm run test:article` with a C++17 compiler first so the verification report matches the code. Codeforces uses its official API with localStorage cache and a labelled résumé fallback. Its availability and the optional Fronteditor iframe depend on those external services, not on ChatGPT. Coding Club's webring registry still needs to recognize `define_aditya` before previous/next links find neighboring members.
 

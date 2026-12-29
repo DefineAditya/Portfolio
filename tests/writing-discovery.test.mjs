@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {posts} from '../dist/posts-index.js';
-import {prepareWriting,publishWriting} from '../scripts/writing-build.mjs';
+import {prepareWriting} from '../scripts/writing-build.mjs';
+import {renderPage} from '../scripts/render-page.mjs';
 import {writingKeywords,filterWriting,newestPosts,relatedPosts,relatedWriting,writingCard} from '../dist/writing-shared.js';
 const post=(slug,tags,publishedAt)=>({slug,tags,publishedAt,path:'/writing/'+slug,title:slug,description:'Example notes',readingMinutes:4});
 
@@ -64,9 +65,9 @@ test('adding a second post builds reciprocal recommendations and dated article m
   assert.equal(articles.length,2);
   assert.ok(articles[0].html.includes('class="article-next"')&&articles[0].html.includes('href="/writing/second"'));
   assert.ok(articles[1].html.includes('href="/writing/first"'));
-  const shell='<html><head><title>Example</title><link rel="canonical" href="https://portfolio.example/"><script type="application/ld+json">{}</script></head><body><main id="main" tabindex="-1"></main></body></html>';
-  publishWriting({root,origin:'https://portfolio.example',shell,articles});
-  const html=fs.readFileSync(path.join(root,'dist/writing/second.html'),'utf8');
+  const shell='<body><main id="main" tabindex="-1"><!-- page-content --></main></body>';
+  const {info,html:body}=articles[1];
+  const html=renderPage({page:{id:'article',path:info.path,nav:'/writing',title:info.title,description:info.description,html:body,article:info},origin:'https://portfolio.example',cssHash:'test',shell});
   assert.ok(html.includes('"datePublished":"2026-02-01"'));
   assert.ok(html.includes('class="heading-permalink" href="/writing/second#topic"'));
  }finally{

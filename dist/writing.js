@@ -1,7 +1,7 @@
 import {posts} from './posts-index.js';
 import {escapeWriting as safe,writingCard,writingKeywords,filterWriting,newestPosts} from './writing-shared.js';
 
-export function homeWriting(){const latest=newestPosts(posts).slice(0,2);return latest.length?`<section class="home-writing" aria-labelledby="home-writing-title"><div class="section-head"><h2 id="home-writing-title">Writing</h2><a href="/#/writing">All writing</a></div>${latest.map(post=>writingCard(post,{compact:true})).join('')}</section>`:'';}
+export function homeWriting(){const latest=newestPosts(posts).slice(0,2);return latest.length?`<section class="home-writing" aria-labelledby="home-writing-title"><div class="section-head"><h2 id="home-writing-title">Writing</h2><a href="/writing">All writing</a></div>${latest.map(post=>writingCard(post,{compact:true})).join('')}</section>`:'';}
 export function writingPage(){return `<header class="page-heading"><h1>Writing</h1><p class="lede">Notes from problems I’ve worked through and ideas I wanted to understand properly.</p></header><div class="filters writing-filters" role="group" aria-label="Filter writing by keyword">${['All',...writingKeywords(posts)].map((tag,index)=>`<button type="button" data-writing-filter="${safe(tag)}" aria-pressed="${index===0}" aria-controls="writing-list">${safe(tag)}</button>`).join('')}</div><p class="writing-filter-status" id="writing-filter-status" role="status">${posts.length} ${posts.length===1?'article':'articles'}</p><section class="writing-list" id="writing-list" aria-label="Articles">${newestPosts(posts).map(post=>writingCard(post)).join('')}</section>`;}
 export function bindWriting(){
  const filters=document.querySelector('.writing-filters');
