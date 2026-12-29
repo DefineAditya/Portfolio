@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "standard": "C++17",
+  "seed": "0xF311B17",
+  "checks": {
+    "arithmetic_checks": 84000,
+    "ap_checks": 8000,
+    "combined_checks": 7000,
+    "fibonacci_mod_checks": 2400,
+    "fibonacci_identity_checks": 36961,
+    "xor_checks": 20000,
+    "xor_linear_checks": 10000
+  },
+  "sourceHashes": {
+    "weighted-range-bit.hpp": "8ceda5a3e4f988cea1c2a600f1852ef0fb3bfa5c515e805e706afad68920f1ae",
+    "weighted-range-xor.hpp": "f9b1738224c5c7d76b643feabe67c5cf2956297edbdbfd38fb1c0dfb85ed62fe",
+    "functional-bit-tests.cpp": "a87b9a366ee417c5425ea630c9127d1031698534d6a2cb0a4d6504636808d54f"
+  }
+}
