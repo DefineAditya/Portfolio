@@ -60,7 +60,9 @@ Without a configured public origin or Vercel environment, a local build uses `ht
 | Project descriptions, technologies, evidence and links | `dist/content.js` |
 | Home and shared project cards | `dist/personal-views.js` |
 | Articles and Writing index metadata | `content/writing/` |
-| Article reader and styles | `dist/writing.js`, `dist/writing.css` |
+| Article reader and styles | `dist/writing.js`, `dist/writing.css`, `dist/reading-ui.css` |
+| Writing filters, cards and related-post ranking | `dist/writing-shared.js` |
+| Collapsible desktop sidebar | `dist/sidebar-controls.js` |
 | Static article and equation build | `scripts/writing-build.mjs` |
 | About, skills, timeline and Contact | `dist/personal-pages.js` |
 | C++/CP page | `dist/cp-page.js` |
@@ -79,6 +81,6 @@ The individual CSS files are the sources. `dist/site.css`, the homepage content 
 
 The SPA uses `#/projects`, `#/about` and similar fragment routes. They work on static hosting and do not require a catch-all rewrite. Keep those links unless you intentionally change the router.
 
-Writing sources are Markdown files under `content/writing/`, listed in `posts.json`. Run `npm run build` after editing a post. The article gets a static HTML page and clean URL under `/writing/`. If you change the downloadable C++ examples, run `npm run test:article` with a C++17 compiler first so the verification report matches the code. Codeforces uses its official API with localStorage cache and a labelled résumé fallback. Its availability and the optional Fronteditor iframe depend on those external services, not on ChatGPT. Coding Club's webring registry still needs to recognize `define_aditya` before previous/next links find neighboring members.
+Writing sources are Markdown files under `content/writing/`, listed in `posts.json`. Run `npm run build` after editing a post. The article gets a static HTML page and clean URL under `/writing/`. Tags supply the keyword filters and related-post matching. Add an optional `publishedAt` field with the real publication date (`YYYY-MM-DD`) for chronological sorting; undated entries keep their metadata order after dated entries. The homepage features the two newest entries. Article footers recommend up to two other posts, prioritizing shared tags and using recency to order ties and fill remaining places. Recommendations stay hidden until another post exists. Section headings provide permanent links, and the desktop sidebar preference is stored locally. If you change the downloadable C++ examples, run `npm run test:article` with a C++17 compiler first so the verification report matches the code. Codeforces uses its official API with localStorage cache and a labelled résumé fallback. Its availability and the optional Fronteditor iframe depend on those external services, not on ChatGPT. Coding Club's webring registry still needs to recognize `define_aditya` before previous/next links find neighboring members.
 
 Font and icon license notices are included with their assets; keep those notices when redistributing the site.

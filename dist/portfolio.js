@@ -3,6 +3,7 @@ import {mountCF} from './cf-live.js';
 import {bindFenwick} from './fenwick.js';
 import {bindCPPage} from './cp-page.js';
 import {bindWriting} from './writing.js';
+import {initSidebar} from './sidebar-controls.js';
 import {initPlayground,bindPlaygroundLinks,openTerminal,openMatrix} from './playground.js';
 import {home,work,cp,about,writing,contact,card,heading,bindPersonal} from './personal-views.js';
 import {projects} from './content.js';
@@ -37,6 +38,7 @@ try{if(localStorage.getItem('portfolio-theme')==='light')document.body.classList
 function syncTheme(){if(isMatrixActive()){themeButton.setAttribute('aria-label','Exit Matrix theme');themeButton.setAttribute('aria-pressed','true');return;}themeButton.setAttribute('aria-label',document.body.classList.contains('light-theme')?'Switch to dark theme':'Switch to light theme');themeButton.setAttribute('aria-pressed',String(document.body.classList.contains('light-theme')));}
 document.addEventListener('matrix-state-change',syncTheme);syncTheme();themeButton.onclick=()=>{if(isMatrixActive()){exitMatrixMode();return;}document.body.classList.toggle('light-theme');try{localStorage.setItem('portfolio-theme',document.body.classList.contains('light-theme')?'light':'dark')}catch{}syncTheme();};
 
+initSidebar();
 initPlayground();
 initMatrixMode();
 render();

@@ -8,7 +8,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),dist=
 const config=JSON.parse(fs.readFileSync(path.join(root,'site.config.json'),'utf8'));
 const origin=resolveOrigin(config,process.env);
 const articles=prepareWriting({root});
-const styles=['fonts.css','portfolio.css','project-extras.css','personal.css','interactive.css','project-labs.css','project-corrections.css','matrix-webring.css','matrix-fullscreen.css','reference-theme.css','matrix-focus-waves.css','launch-polish.css','cp-page.css','personal-pages.css','writing.css'];
+const styles=['fonts.css','portfolio.css','project-extras.css','personal.css','interactive.css','project-labs.css','project-corrections.css','matrix-webring.css','matrix-fullscreen.css','reference-theme.css','matrix-focus-waves.css','launch-polish.css','cp-page.css','personal-pages.css','writing.css','reading-ui.css'];
 const css=styles.map(file=>`/* ${file} */\n${fs.readFileSync(path.join(dist,file),'utf8')}`).join('\n');
 if(/@import\b/.test(css))throw Error('Unexpected remote font import');
 fs.writeFileSync(path.join(dist,'site.css'),css);const hash=createHash('sha256').update(css).digest('hex').slice(0,12);

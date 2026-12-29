@@ -8,6 +8,7 @@ export const posts=[
       "Fenwick trees",
       "Derivations"
     ],
+    "publishedAt": null,
     "path": "/writing/fenwick-range-generalization",
     "wordCount": 2939,
     "readingMinutes": 17,

@@ -30,11 +30,12 @@ test('calculator rejects unsupported functions, fractions and invalid ranges',()
 });
 
 test('article is complete static HTML with accessible math and clean metadata',()=>{
-  assert.equal(posts.length,1);
-  const post=posts[0],html=read('dist'+post.path+'.html');
+  assert.ok(posts.length>=1);
+  const post=posts.find(post=>post.slug==='fenwick-range-generalization'),html=read('dist'+post.path+'.html');
   assert.equal((html.match(/<h1[ >]/g)||[]).length,1);
   const article=html.match(/<article class="writing-article"[\s\S]*?<\/article>/)[0];
-  assert.equal((article.match(/<h2[ >]/g)||[]).length,post.sectionCount);
+  const body=article.split('<div class="article-body">')[1].split('<footer class="article-end">')[0].split('<section class="article-next"')[0];
+  assert.equal((body.match(/<h2[ >]/g)||[]).length,post.sectionCount);
   assert.ok((html.match(/<math[ >]/g)||[]).length>100);
   assert.ok(!/tml-error|<!-- include:|<!-- interactive:|<!-- validation-report -->/.test(html));
   assert.ok(html.includes('<base href="/">'));
@@ -63,7 +64,7 @@ test('preview serves the clean article route, MathML assets and source downloads
   const server=spawn(process.execPath,['scripts/preview.mjs'],{cwd:fileURLToPath(root),env:{...process.env,PORT:'4187'},stdio:['ignore','pipe','pipe'],windowsHide:true});
   try{
     await new Promise((resolve,reject)=>{server.once('error',reject);server.once('exit',code=>reject(Error('Preview exited: '+code)));server.stdout.once('data',resolve);});
-    const response=await fetch('http://127.0.0.1:4187'+posts[0].path);
+    const response=await fetch('http://127.0.0.1:4187'+posts.find(post=>post.slug==='fenwick-range-generalization').path);
     assert.equal(response.status,200);assert.match(response.headers.get('content-type'),/text\/html/);
     assert.ok((await response.text()).includes('data-writing-article="fenwick-range-generalization"'));
     assert.equal((await fetch('http://127.0.0.1:4187'+posts[0].path,{method:'HEAD'})).status,200);
