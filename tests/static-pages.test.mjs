@@ -18,7 +18,7 @@ test('all public routes have complete HTML, clean navigation and their own metad
   assert.ok(!titles.has(title),'Distinct page titles: '+route);titles.add(title);
   assert.ok(html.includes('property="og:url" content="'+canonical+'"'));assert.ok(html.includes('site.css?v='+hash));
   assert.ok(!/href=["']\/?#\//.test(html),'No hash navigation: '+route);
-  const nav=html.match(/<nav id="navigation"[\s\S]*?<\/nav>/)[0];assert.equal((nav.match(/aria-current="page"/g)||[]).length,1,route);
+  const nav=html.match(/<nav id="navigation"[\s\S]*?<\/nav>/)[0];assert.equal((nav.match(/aria-current="page"/g)||[]).length,route==='/now'?0:1,route);
   assert.ok(read('dist/sitemap.xml').includes(canonical),route);
  }
 });

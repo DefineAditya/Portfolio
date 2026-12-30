@@ -14,7 +14,7 @@ The portfolio uses complete static HTML documents and native browser navigation.
 
 Project cards explain the purpose, implementation and outcome. Demonstration values are not presented as project achievements. The FPGA card leads with the board readback check, while cycle-derived timing remains qualified in the technical detail. CCW ownership follows the supplied résumé: Arena reveal/arbitration, score correction, room reconciliation and bracket progression. The owner confirmed usage by 100+ internal club members and no external users.
 
-The homepage exposes IIT Guwahati, Codeforces Expert with a peak rating of 1681, and specific backend/hardware work before the project list. Terminal and Matrix controls live in the sidebar, including the mobile navigation menu.
+The homepage mentions IIT Guwahati, Codeforces Expert with a peak rating of 1681, and specific backend/hardware work before the project list. The Codeforces mention is an inline link to the CP page. The Now page is linked from Home and About rather than the sidebar. Terminal and Matrix controls live in the sidebar, including the mobile navigation menu.
 
 Known résumé statistics are rendered directly in HTML. Activity streak and rated-contest tiles remain hidden until finite values are available from the official API or its valid local cache. No unknown statistics are invented or rendered as dashes. Current streak calculation still uses IST.
 
