@@ -3,3 +3,6 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 .cp-summary-rank{font-size:17px;color:var(--accent);margin-top:20px}.cp-summary-rank strong,.cp-summary-rank b{font-weight:600}
+
+.intro-actions{display:flex;align-items:stretch;flex-wrap:wrap;gap:12px;margin-top:24px}.intro-actions .button{min-height:46px;gap:10px}.intro-actions .intro-resume{background:var(--surface);border:1px solid color-mix(in srgb,var(--muted) 40%,var(--bg));color:var(--text)}.intro-resume .icon{width:18px;height:18px}.intro-resume .icon:last-of-type{width:15px;height:15px;color:var(--muted)}.resume-format{font:10px/1.4 var(--mono);letter-spacing:.04em;color:var(--muted);padding-left:3px}.intro-actions .intro-resume:hover{border-color:var(--accent);background:var(--surface)}.personal-intro>.landing-contacts{margin-top:20px;margin-bottom:0}.personal-intro+.home-writing{border-top:1px solid color-mix(in srgb,var(--muted) 40%,var(--bg));padding-top:32px;margin-top:36px}.matrix-active .personal-intro+.home-writing{border-color:var(--line)}.matrix-active .intro-actions .intro-resume{background:#000;border-color:var(--line)}
+@media(max-width:760px){.intro-actions .button{flex:1 1 auto}.personal-intro+.home-writing{padding-top:26px;margin-top:30px}}

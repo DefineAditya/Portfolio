@@ -24,7 +24,7 @@ test('all public routes have complete HTML, clean navigation and their own metad
 });
 test('homepage leads with credentials and concrete work, while extras stay in the sidebar',()=>{
  const html=htmlFor('/'),content=main(html),hero=content.split('</section>')[0];
- for(const phrase of ['Expert','1681','IIT Guwahati','C++','transaction-control RTL'])assert.ok(hero.includes(phrase),phrase);
+ for(const phrase of ['Expert','1681','IIT Guwahati','C++','FPGA order book'])assert.ok(hero.includes(phrase),phrase);
  assert.ok(!/playground-invite|data-open-terminal|data-open-matrix|enjoy figuring things out|SQI <strong>93\.9|expected Add/.test(content));
  assert.ok(html.match(/<nav id="navigation"[\s\S]*data-open-terminal[\s\S]*<\/nav>/));
  assert.ok(content.includes('href="/now"'));
