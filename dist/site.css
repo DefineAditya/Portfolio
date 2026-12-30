@@ -228,3 +228,14 @@ body{--page-sidebar-width:248px;--page-content-width:820px;--page-gutter:clamp(2
 /* Explanatory prose stays readable while labels and code remain compact. */
 .project-lab .lab-note,.benchmark-panel .benchmark-note,.image-credit,.score-formulas dd p,.cp-view .cp-source-note,.cp-view .fenwick-demo .bit-demo-note,.activity-heading>p,.article-explorer>.article-note{font-size:14px;line-height:1.8}
 .resume-link:not(.button):not(.sidebar-resume){display:inline-flex;align-items:center;gap:9px;min-height:36px;font-size:14px}
+
+/* footer-layout.css */
+/* Keep the credit and webring aligned, without inheriting section spacing. */
+.footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 16px;padding-block:20px}
+.footer>.footer-credit{margin:0;font-size:12px;line-height:1.6;color:var(--muted)}
+.footer>#footer-webring{display:block;flex:0 0 auto;margin:0;min-width:0}
+.footer .webring-section.compact-webring{margin:0;padding:0;max-width:none;justify-content:center}
+.footer .webring-widget{display:flex;align-items:center;gap:2px}
+.footer .webring-widget>a,.footer .webring-widget .webring-directory{width:44px;min-width:44px;height:44px;min-height:44px;padding:4px}
+.footer .webring-widget>a>span:not(.cciitg-ring-icon){font-size:24px;line-height:1}
+.footer .cciitg-ring-icon{width:23px;height:31px}

@@ -7,7 +7,7 @@ import {prepareWriting} from './writing-build.mjs';
 import {renderPage} from './render-page.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),dist=path.join(root,'dist');
 const origin=resolveOrigin(JSON.parse(fs.readFileSync(path.join(root,'site.config.json'),'utf8')),process.env),articles=prepareWriting({root});
-const styles=['fonts.css','portfolio.css','project-extras.css','personal.css','interactive.css','project-labs.css','project-corrections.css','matrix-webring.css','matrix-fullscreen.css','reference-theme.css','matrix-focus-waves.css','launch-polish.css','cp-page.css','personal-pages.css','writing.css','reading-ui.css','site-pages.css','action-links.css','consistency-fixes.css'];
+const styles=['fonts.css','portfolio.css','project-extras.css','personal.css','interactive.css','project-labs.css','project-corrections.css','matrix-webring.css','matrix-fullscreen.css','reference-theme.css','matrix-focus-waves.css','launch-polish.css','cp-page.css','personal-pages.css','writing.css','reading-ui.css','site-pages.css','action-links.css','consistency-fixes.css','footer-layout.css'];
 const css=styles.map(file=>`/* ${file} */\n${fs.readFileSync(path.join(dist,file),'utf8').replaceAll('\r\n','\n')}`).join('\n');
 if(/@import\b/.test(css))throw Error('Unexpected remote font import');
 fs.writeFileSync(path.join(dist,'site.css'),css);const cssHash=createHash('sha256').update(css).digest('hex').slice(0,12);
