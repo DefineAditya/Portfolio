@@ -1,0 +1,3 @@
+/* Explanatory prose stays readable while labels and code remain compact. */
+.project-lab .lab-note,.benchmark-panel .benchmark-note,.image-credit,.score-formulas dd p,.cp-view .cp-source-note,.cp-view .fenwick-demo .bit-demo-note,.activity-heading>p,.article-explorer>.article-note{font-size:14px;line-height:1.8}
+.resume-link:not(.button):not(.sidebar-resume){display:inline-flex;align-items:center;gap:9px;min-height:36px;font-size:14px}

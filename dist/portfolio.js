@@ -26,7 +26,7 @@ async function init(){
  }
  if(page==='projects'){
   const [{projects},{card}]=await Promise.all([import('./content.js'),import('./personal-views.js')]);
-  document.querySelectorAll('[data-filter]').forEach(button=>button.onclick=()=>{const filter=button.dataset.filter;document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));const matching=projects.filter(project=>filter==='All'||project.category===filter);$('#project-grid').innerHTML=matching.map(card).join('');$('#filter-status').textContent=matching.length+' projects shown';});
+  document.querySelectorAll('[data-filter]').forEach(button=>button.onclick=()=>{const filter=button.dataset.filter;document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));const matching=projects.filter(project=>filter==='All'||project.category===filter);$('#project-grid').innerHTML=matching.map(p=>card(p,'h2')).join('');$('#filter-status').textContent=matching.length+' projects shown';});
  }
  if(page==='project'){const [labs,extras]=await Promise.all([import('./project-labs.js'),import('./project-extras.js')]);labs.bindProjectLabs();extras.bindCaseExtras();}
  if(page==='cp'){const [fenwick,cp]=await Promise.all([import('./fenwick.js'),import('./cp-page.js')]);fenwick.bindFenwick();cp.bindCPPage();}
