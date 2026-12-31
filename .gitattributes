@@ -1,0 +1,2 @@
+# Keep the generated stylesheet byte-stable for its content hash.
+dist/site.css text eol=lf
