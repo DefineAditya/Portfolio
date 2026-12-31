@@ -11,7 +11,7 @@ export const posts=[
     "publishedAt": "2026-12-29",
     "updatedAt": "2026-12-31",
     "path": "/writing/fenwick-range-generalization",
-    "wordCount": 2939,
+    "wordCount": 2970,
     "readingMinutes": 17,
     "sectionCount": 15
   }

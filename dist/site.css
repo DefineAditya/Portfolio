@@ -254,3 +254,5 @@ body.diagram-dialog-open{overflow:hidden}
 
 @media print{html{background:#fff!important;color-scheme:light!important}body,body.light-theme,body.matrix-active{--bg:#fff;--surface:#fff;--text:#000;--muted:#333;--accent:#000;--line:#aaa}#sidebar-toggle,#toast{display:none!important}.article-equation{border-color:#bbb!important}}
 @page{size:A4}
+
+.personal-intro .intro-read-more{font-size:.875em;font-weight:500;color:var(--muted);white-space:nowrap;text-decoration:underline;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,var(--muted) 55%,transparent)}.personal-intro .intro-read-more:is(:hover,:focus-visible){color:var(--accent);text-decoration-color:var(--accent)}.personal-intro .intro-read-more:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
