@@ -1,0 +1,10 @@
+const xml=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&apos;');
+const date=value=>new Date(value+'T00:00:00Z');
+const validDate=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value))&&date(value).toISOString().slice(0,10)===value;
+export function validateWritingDates(post){if(post.publishedAt&&!validDate(post.publishedAt))throw Error('Invalid publication date for '+post.slug);if(post.updatedAt&&(!validDate(post.updatedAt)||post.publishedAt&&post.updatedAt<post.publishedAt))throw Error('Invalid update date for '+post.slug);}
+export function renderWritingFeed({origin,posts}){
+ for(const post of posts)validateWritingDates(post);
+ const ordered=[...posts].sort((a,b)=>(Date.parse(b.publishedAt||'')||0)-(Date.parse(a.publishedAt||'')||0));
+ const dates=posts.flatMap(post=>[post.updatedAt||post.publishedAt]).filter(Boolean).sort();
+ return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel><title>Writing by Aditya Kumar</title><link>${xml(origin)}/writing</link><description>Notes on C++, competitive programming and things I have worked through.</description><language>en</language><atom:link href="${xml(origin)}/feed.xml" rel="self" type="application/rss+xml"/>${dates.length?'<lastBuildDate>'+date(dates.at(-1)).toUTCString()+'</lastBuildDate>':''}${ordered.map(post=>`<item><title>${xml(post.title)}</title><link>${xml(origin+post.path)}</link><guid isPermaLink="true">${xml(origin+post.path)}</guid><dc:creator>Aditya Kumar</dc:creator><description>${xml(post.description)}</description>${post.publishedAt?'<pubDate>'+date(post.publishedAt).toUTCString()+'</pubDate>':''}${post.updatedAt?'<atom:updated>'+date(post.updatedAt).toISOString()+'</atom:updated>':''}${(post.tags||[]).map(tag=>'<category>'+xml(tag)+'</category>').join('')}</item>`).join('')}</channel></rss>\n`;
+}

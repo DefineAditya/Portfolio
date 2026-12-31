@@ -1,9 +1,11 @@
+import {validateWritingDates} from './writing-feed.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {Marked,Renderer} from 'marked';
 import temml from 'temml';
 import {explorerView} from '../dist/functional-bit-model.js';
+import {writingDate} from '../dist/writing-shared.js';
 import {relatedWriting} from '../dist/writing-shared.js';
 const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const hash=file=>createHash('sha256').update(fs.readFileSync(file,'utf8').replaceAll('\r\n','\n')).digest('hex');
@@ -18,7 +20,7 @@ export function prepareWriting({root}){
  const filesDirectory=path.join(dist,'writing/files');fs.mkdirSync(filesDirectory,{recursive:true});for(const file of fs.readdirSync(path.join(source,'files')))fs.copyFileSync(path.join(source,'files',file),path.join(filesDirectory,file));
  const articles=[];
  for(const post of metadata){
-  if(post.publishedAt&&(!/^\d{4}-\d{2}-\d{2}$/.test(post.publishedAt)||!Number.isFinite(Date.parse(post.publishedAt))||new Date(post.publishedAt).toISOString().slice(0,10)!==post.publishedAt))throw Error('Use a real YYYY-MM-DD publication date for '+post.slug);
+  validateWritingDates(post);
   const postPath='/writing/'+post.slug,sections=[],ids=new Map();let codeIndex=0;
   let markdown=fs.readFileSync(path.join(source,post.source),'utf8');
   markdown=markdown.replace(/<!-- include:([a-z0-9.-]+) -->/g,(_,name)=>'\n```cpp\n'+fs.readFileSync(path.join(source,'files',name),'utf8')+'\n```\n');
@@ -37,9 +39,9 @@ export function prepareWriting({root}){
   const body=lexer.parse(markdown);if(/tml-error/.test(body))throw Error('An article equation failed to render');
   const plain=markdown.replace(/```[\s\S]*?```/g,'').replace(/\$\$[\s\S]*?\$\$/g,'').replace(/\$[^$]+?\$/g,'').replace(/<[^>]+>/g,'').replace(/\[[^\]]+\]\([^\)]+\)/g,m=>m.slice(1,m.indexOf(']')));
   const wordCount=plain.match(/\b[\w’'-]+\b/g)?.length||0;
-  const info={slug:post.slug,title:post.title,description:post.description,tags:post.tags,publishedAt:post.publishedAt||null,path:postPath,wordCount,readingMinutes:Math.ceil(wordCount/180),sectionCount:sections.length};
+  const info={slug:post.slug,title:post.title,description:post.description,tags:post.tags,publishedAt:post.publishedAt||null,updatedAt:post.updatedAt||null,path:postPath,wordCount,readingMinutes:Math.ceil(wordCount/180),sectionCount:sections.length};
   const toc=`<details class="article-toc" id="article-contents"><summary>Contents · ${sections.length} sections</summary><nav aria-label="Article contents"><ol>${sections.map(s=>`<li><a href="${postPath}#${s.id}">${safe(s.title)}</a></li>`).join('')}</ol></nav></details>`;
-  const html=`<article class="writing-article" data-writing-article="${post.slug}"><a href="/writing" class="back-link">All writing</a><header class="article-heading"><p class="article-topics">${post.tags.map(safe).join(' · ')}</p><h1>${safe(post.title)}</h1><p class="article-deck">${safe(post.description)}</p><p class="article-byline">Aditya Kumar · About ${info.readingMinutes} min read</p></header><div class="article-tools"><div class="article-progress" data-reading-progress role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i data-progress-fill></i></div><span data-progress-label aria-hidden="true">0%</span><button type="button" data-open-contents>Contents</button><button type="button" data-print-article>Print / PDF</button></div>${toc}<p id="writing-copy-status" class="sr-only" role="status"></p><div class="article-body">${body}</div><!-- related-writing --><footer class="article-end"><p>If you’d like to discuss this idea, <a href="/contact">get in touch</a>. There’s also an interactive Fenwick example on my <a href="/cp">C++ page</a>.</p><a href="/writing" class="text-link">Back to writing</a></footer></article>`;
+  const html=`<article class="writing-article" data-writing-article="${post.slug}"><a href="/writing" class="back-link">All writing</a><header class="article-heading"><p class="article-topics">${post.tags.map(safe).join(' · ')}</p><h1>${safe(post.title)}</h1><p class="article-deck">${safe(post.description)}</p><p class="article-byline"><span>Aditya Kumar</span>${info.publishedAt?'<span aria-hidden="true">·</span><time datetime="'+safe(info.publishedAt)+'">'+writingDate(info.publishedAt)+'</time>':''}<span aria-hidden="true">·</span><span>About ${info.readingMinutes} min read</span>${info.updatedAt?'<span class="article-updated">Updated <time datetime="'+safe(info.updatedAt)+'">'+writingDate(info.updatedAt)+'</time></span>':''}</p></header><div class="article-tools"><div class="article-progress" data-reading-progress role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i data-progress-fill></i></div><span data-progress-label aria-hidden="true">0%</span><button type="button" data-open-contents>Contents</button><button type="button" data-print-article>Print / PDF</button></div>${toc}${post.readingContext?'<p class="article-reading-context">'+safe(post.readingContext)+'</p>':''}<p id="writing-copy-status" class="sr-only" role="status"></p><div class="article-body">${body}</div><!-- related-writing --><footer class="article-end"><p>If you’d like to discuss this idea, <a href="/contact">get in touch</a>. There’s also an interactive Fenwick example on my <a href="/cp">C++ page</a>.</p><a href="/writing" class="text-link">Back to writing</a></footer></article>`;
   articles.push({info,html});
  }
  const allPosts=articles.map(article=>article.info);for(const article of articles)article.html=article.html.replace('<!-- related-writing -->',relatedWriting(article.info,allPosts));

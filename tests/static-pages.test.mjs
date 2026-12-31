@@ -37,7 +37,7 @@ test('no-JavaScript stats show known values and hide missing values without dash
 });
 test('CCW scope and usage are explicit, and FPGA leads with board verification',()=>{
  const ccw=main(htmlFor('/projects/ccw')),fpga=main(htmlFor('/projects/fpga'));
- for(const phrase of ['100+ internal club members','atomic Redis Lua arbitration','room-result reconciliation','bracket progression'])assert.ok(ccw.includes(phrase),phrase);
+ for(const phrase of ['100+ internal club members','Stage 6A','MongoDB','Redis','SSE'])assert.ok(ccw.includes(phrase),phrase);
  assert.ok(fpga.includes('all 53 RAM readbacks matched'));assert.ok(!htmlFor('/').includes('140 ns · expected'));
  for(const project of projects)assert.ok(project.outcome&&project.outcomeTitle&&project.cardRole);
 });

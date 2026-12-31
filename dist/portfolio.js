@@ -20,7 +20,7 @@ async function init(){
  initSidebar();initPlayground();initMatrixMode();syncTheme();mountCF();
  window.addEventListener('pageshow',event=>{if(!event.persisted)return;try{document.body.classList.toggle('light-theme',localStorage.getItem('portfolio-theme')==='light');const stored=sessionStorage.getItem('aditya.matrix.session')==='1';if(stored&&!isMatrixActive())enableMatrixMode();else if(!stored&&isMatrixActive())exitMatrixMode();}catch{}syncTheme();closeMenu();});
  const sequence=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let step=0;
- document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu(true);if($('#matrix-room')?.open||event.target instanceof Element&&event.target.matches('input,textarea,select,[contenteditable=true]'))return;if(event.key==='`'){event.preventDefault();$('#terminal').open?$('#terminal').close():openTerminal();return;}const key=event.key.length===1?event.key.toLowerCase():event.key;if(key===sequence[step]){if(++step===sequence.length){step=0;openMatrix();}}else step=key===sequence[0]?1:0;});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu(true);if($('#matrix-room')?.open||$('#engineering-diagram-dialog')?.open||event.target instanceof Element&&event.target.matches('input,textarea,select,[contenteditable=true]'))return;if(event.key==='`'){event.preventDefault();$('#terminal').open?$('#terminal').close():openTerminal();return;}const key=event.key.length===1?event.key.toLowerCase():event.key;if(key===sequence[step]){if(++step===sequence.length){step=0;openMatrix();}}else step=key===sequence[0]?1:0;});
  if(page==='home'){
   $('#wave').onclick=()=>{$('#wave-message').textContent='Hello there!';if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('#wave').animate([{transform:'rotate(0deg)'},{transform:'rotate(22deg)'},{transform:'rotate(-14deg)'},{transform:'rotate(18deg)'},{transform:'rotate(0deg)'}],{duration:650});};
  }
@@ -28,7 +28,7 @@ async function init(){
   const [{projects},{card}]=await Promise.all([import('./content.js'),import('./personal-views.js')]);
   document.querySelectorAll('[data-filter]').forEach(button=>button.onclick=()=>{const filter=button.dataset.filter;document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));const matching=projects.filter(project=>filter==='All'||project.category===filter);$('#project-grid').innerHTML=matching.map(p=>card(p,'h2')).join('');$('#filter-status').textContent=matching.length+' projects shown';});
  }
- if(page==='project'){const [labs,extras]=await Promise.all([import('./project-labs.js'),import('./project-extras.js')]);labs.bindProjectLabs();extras.bindCaseExtras();}
+ if(page==='project'){const [labs,extras,engineering]=await Promise.all([import('./project-labs.js'),import('./project-extras.js'),import('./engineering-stories.js')]);labs.bindProjectLabs();extras.bindCaseExtras();engineering.bindEngineeringStories();}
  if(page==='cp'){const [fenwick,cp]=await Promise.all([import('./fenwick.js'),import('./cp-page.js')]);fenwick.bindFenwick();cp.bindCPPage();}
  if(page==='writing'||page==='article'){const writing=await import('./writing.js');writing.bindWriting();}
  if(page==='about'||page==='contact'){const personal=await import('./personal-pages.js');personal.bindPersonalPages();}
