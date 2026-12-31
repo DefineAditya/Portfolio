@@ -6,15 +6,15 @@ export const projects = [
     "kind": "Personal flagship · deliberate practice",
     "date": "Personal project",
     "role": "Independent creator · Built for my own Codeforces practice",
-    "intro": "A Codeforces extension that tracks my practice, scores each solve, and brings problems back for review.",
+    "intro": "An Accepted verdict wasn’t enough feedback on my practice, so I built a Codeforces extension to record sessions, score solves and schedule revision.",
     "stack": [
       "JavaScript",
       "Chrome Manifest V3",
       "Codeforces API",
       "Chrome storage"
     ],
-    "metric": "SQI + practice Elo",
-    "metricNote": "Calculated from tracked session data",
+    "metric": "Automatic practice feedback",
+    "metricNote": "Verdict tracking, personal baselines and scheduled revision",
     "repo": "https://github.com/DefineAditya/cf-deep-practice",
     "context": "I built CF Deep Practice because an Accepted verdict alone wasn’t telling me enough about my practice. The extension adds a two-phase HUD to Codeforces: think through the algorithm first, then implement it. It detects submissions through the Codeforces API, calculates a personal baseline from previous clean solves, and uses that baseline, assistance, logic restarts and verdicts to calculate SQI and a separate practice Elo. I wanted the record-keeping to happen while I solve, rather than maintain another spreadsheet afterward.",
     "contribution": [
@@ -70,7 +70,10 @@ export const projects = [
         "title": "What the scores mean",
         "text": "SQI and practice Elo are feedback within this extension. They do not change the official Codeforces rating or promise a particular live-contest result. The calculator above uses the same scoring functions as the repository, with a hypothetical history."
       }
-    ]
+    ],
+    "outcomeTitle": "Practice records without a separate spreadsheet",
+    "outcome": "Submission verdicts are detected automatically. Personal baselines turn the session history into feedback and a 3/7/14-day review queue.",
+    "cardRole": "Personal project · browser extension"
   },
   {
     "id": "ccw",
@@ -78,8 +81,8 @@ export const projects = [
     "category": "Backend",
     "kind": "Concurrent systems",
     "date": "Jul – Sep 2026",
-    "role": "Backend contributor · Coding Club IITG",
-    "intro": "Backend work on Coding Club IITG’s multiplayer contest platform.",
+    "role": "Arena scoring and tournament backend · Coding Club IITG",
+    "intro": "I implemented submission-order arbitration, score reconciliation and tournament progression for Coding Club IITG’s competitive programming platform.",
     "stack": [
       "TypeScript",
       "Redis Lua",
@@ -87,18 +90,19 @@ export const projects = [
       "MongoDB",
       "SSE"
     ],
-    "metric": "10 concurrent claimants",
-    "metricNote": "Arbitration validated",
+    "metric": "100+ internal club members",
+    "metricNote": "Internal Coding Club IITG platform; no external users at present",
     "repo": "https://github.com/Coding-Club-IITG/CCW",
-    "context": "CCW Contests is Coding Club IITG’s multiplayer competitive programming platform. Players can face each other in Blitz, compete for problems in Arena, join team matches, and play through knockout brackets. The platform includes a shared code runner and live match updates. I contributed backend features: simultaneous problem reveal, correct arbitration when verdicts arrive out of order, score reconciliation, and reliable tournament progression.",
+    "context": "CCW Contests is Coding Club IITG’s internal multiplayer competitive programming platform, used by more than 100 club members. It supports Blitz, Arena, team matches and knockout brackets. I implemented simultaneous problem reveal and Arena’s atomic Redis Lua arbitration, including lock reassignment and score correction when an earlier submission arrives late. I also integrated room-result reconciliation, persisted standings and bracket progression. The code runner and the rest of the website are team work.",
     "contribution": [
       "Implemented simultaneous problem reveal and atomic Redis Lua arbitration for Arena. Earlier submissions arriving out of order can reclaim locks and correct scores.",
       "Integrated BullMQ room reconciliation with MongoDB standings, Redis sorted-set leaderboards and bracket progression.",
       "Fixed premature cache deletion during concurrent room completions, missing timeout SSE events and incorrect forfeit results. Added role-based spectator access, private join codes and team registration guards."
     ],
     "validation": [
-      "Validated arbitration with 10 concurrent claimants.",
-      "Simulated an 8-player, 3-round tournament and verified final Redis key cleanup."
+      "Used by 100+ internal Coding Club IITG members; there are no external users at present.",
+      "Arbitration test: 10 concurrent claimants competed for a problem; the test checked claim ownership and score correction.",
+      "Tournament simulation: eight players completed three rounds, with final Redis key cleanup verified."
     ],
     "diagram": [
       "Codeforces submissions",
@@ -130,7 +134,10 @@ export const projects = [
         "title": "When a match is actually finished",
         "text": "Submitting and judging have different deadlines. Judging grace lets an on-time submission receive its verdict; it doesn’t let someone submit late. Brackets need the finalized result before advancing the winner."
       }
-    ]
+    ],
+    "outcomeTitle": "Used by 100+ internal club members",
+    "outcome": "Arena claims follow the earliest eligible submission even when verdicts arrive out of order; finalized results feed standings and tournament brackets.",
+    "cardRole": "Backend contribution · Redis Lua, BullMQ, MongoDB"
   },
   {
     "id": "fpga",
@@ -139,15 +146,15 @@ export const projects = [
     "kind": "Hardware & verification",
     "date": "Sep – Nov 2026",
     "role": "Transaction-controller RTL · Hardware lab project · Team of five",
-    "intro": "I wrote the transaction controller for our team’s FPGA order book.",
+    "intro": "Market-data events need consistent order-book updates. I wrote the Verilog transaction controller for our team’s FPGA implementation.",
     "stack": [
       "Verilog-2001",
       "Nexys A7-100T",
       "RV32IM",
       "50 MHz"
     ],
-    "metric": "53 / 53",
-    "metricNote": "On-board RAM readbacks matched",
+    "metric": "Board-verified book updates",
+    "metricNote": "53 memory readbacks matched after 13 Ethernet events",
     "repo": "https://github.com/Group-09-FPGA/FPGA-Project",
     "context": "Our five-person hardware-lab team built a market-data pipeline on a Nexys A7-100T. It receives Ethernet packets, decodes IPv4/UDP and MoldUDP64/ITCH, crosses into the core clock domain, and applies order events to a hardware book. An RV32IM supervisor observes the system and supports status output. My responsibility was the Verilog transaction controller: deciding whether each Add, Execute, Cancel, Delete or Replace is legal and keeping the memories consistent through its multi-cycle update.",
     "contribution": [
@@ -156,7 +163,7 @@ export const projects = [
       "Handled ready/valid backpressure, synchronous-memory wait states, quantity overflow and underflow, and fail-stop invalidation. Replace reuses its existing slot and updates old and new price levels."
     ],
     "validation": [
-      "RTL simulation: 140 ns Add and 220 ns Execute latency at 50 MHz; 31 golden-vector events and randomized tests.",
+      "RTL verification includes 31 golden-vector events and randomized tests. The controller timing figures are cycle-derived at 50 MHz; they are not new board-latency measurements.",
       "Physical board: 13 direct-Ethernet events, with 53/53 RAM readbacks matching expected values.",
       "Repository status distinguishes board-verified Ethernet/UART behavior from keyboard input and VGA imagery, which were not yet hardware-verified."
     ],
@@ -200,7 +207,10 @@ export const projects = [
         "title": "FSM and register counts",
         "text": "The RTL has 40 declared state constants, with 39 used, and 1,245 bits of controller registers before synthesis. These aren’t mapped utilization figures. To get the controller’s actual LUT, FF, BRAM and DSP usage, I’d use a hierarchical synthesis report rather than the whole-system totals."
       }
-    ]
+    ],
+    "outcomeTitle": "Order-book state checked on the FPGA board",
+    "outcome": "After 13 direct-Ethernet events, all 53 RAM readbacks matched the expected book state. My controller validates events and sequences the memory updates.",
+    "cardRole": "My part: transaction-control RTL · five-person course team"
   },
   {
     "id": "fleet",
@@ -209,7 +219,7 @@ export const projects = [
     "kind": "Data & orchestration",
     "date": "Jan – Feb 2026",
     "role": "Backend developer · Kriti 2026",
-    "intro": "The Node.js backend for our employee transport planning project.",
+    "intro": "Our transport planner needed to turn employee spreadsheets into saved itineraries. I built the Node.js APIs and connected them to a separate Python optimizer.",
     "stack": [
       "Node.js",
       "Express",
@@ -260,7 +270,10 @@ export const projects = [
         "title": "Changes since the earlier version",
         "text": "The résumé describes CSV parsing from an earlier version. The current upload controller receives structured data from the optimizer instead. Both are part of the project’s integration work."
       }
-    ]
+    ],
+    "outcomeTitle": "Spreadsheet-to-itinerary workflow",
+    "outcome": "The backend accepts uploads, calls the selected optimizer and saves fleets and trips in MongoDB, through 30+ documented endpoints across seven modules.",
+    "cardRole": "My part: APIs, authentication and optimizer integration"
   },
   {
     "id": "prefetch",
@@ -269,7 +282,7 @@ export const projects = [
     "kind": "Architecture experiment",
     "date": "Course project",
     "role": "Team benchmark · Three contributors",
-    "intro": "A three-person course experiment comparing cache behavior in gem5.",
+    "intro": "We benchmarked gem5’s existing Best-Offset Prefetcher to find when predicting memory accesses actually reduces execution time.",
     "stack": [
       "C",
       "Python",
@@ -315,7 +328,10 @@ export const projects = [
         "title": "What we didn’t measure",
         "text": "Each configuration ran once, with one array size and one random seed. We didn’t record selected offsets, memory traffic, energy, or cache pollution. The regular loops improved in this setup; that isn’t enough to claim the same for arbitrary programs."
       }
-    ]
+    ],
+    "outcomeTitle": "Regular reads improved; random reads did not",
+    "outcome": "In our simulated kernels, stride-three reads ran 1.92× faster. Isolated pseudorandom reads showed essentially no speedup.",
+    "cardRole": "Three-person course study · simulated kernel measurements"
   },
   {
     "id": "fronteditor",
@@ -324,7 +340,7 @@ export const projects = [
     "kind": "Independent developer tool",
     "date": "2022",
     "role": "Independent creator",
-    "intro": "My browser-based HTML, CSS and JavaScript workspace, built in 2022.",
+    "intro": "I built a browser workspace for writing HTML, CSS and JavaScript and seeing the result beside the code.",
     "stack": [
       "JavaScript",
       "CodeMirror",
@@ -372,7 +388,10 @@ export const projects = [
         "text": "The screenshots above show the actual deployed application, including a sample project entered into its CodeMirror editors. The optional iframe loads frontyd.vercel.app itself. It is not a portfolio recreation of the editor."
       }
     ],
-    "validationHeading": "Project context"
+    "validationHeading": "Project context",
+    "outcomeTitle": "A working editor with local projects and export",
+    "outcome": "Projects can be reopened from browser storage and downloaded as code. Fronteditor was selected for the Replit Creator Fund in 2022.",
+    "cardRole": "Independent project · built before college"
   },
   {
     "id": "agents",
@@ -381,7 +400,7 @@ export const projects = [
     "kind": "Hackathon collaboration",
     "date": "2026",
     "role": "AI Agent 101 Hackathon · AI Club IIT Guwahati",
-    "intro": "A team project that won AI Agent 101 at IIT Guwahati.",
+    "intro": "Our hackathon team built agents for relationship management, community engagement and volunteer scheduling, using LangGraph and local models.",
     "stack": [
       "Python",
       "LangGraph",
@@ -404,7 +423,9 @@ export const projects = [
       "Constraints",
       "Action"
     ],
-    "accent": "copper"
+    "accent": "copper",
+    "outcomeTitle": "Won AI Agent 101 at IIT Guwahati",
+    "outcome": "The team project combined Python agent workflows with local inference through Ollama.",
+    "cardRole": "Team project · AI Agent 101 Hackathon"
   }
 ];
-export const posts = [];

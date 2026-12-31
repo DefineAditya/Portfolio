@@ -1,0 +1,14 @@
+/* Shared compact resume links; other controls retain their earlier styling. */
+.intro-actions .intro-resume{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:10px 16px;border:1px solid color-mix(in srgb,var(--muted) 42%,var(--bg));border-radius:6px;background:transparent;color:var(--text);font-size:13px;line-height:1.4;text-decoration:none;flex:0 0 auto}
+.resume-link{white-space:nowrap;text-decoration:none;letter-spacing:0;font-weight:500}
+.resume-link>.icon{width:17px;height:17px;flex-shrink:0;color:currentColor}
+.resume-link>.lucide-arrow-up-right{width:15px;height:15px;color:var(--muted);transition:transform .16s}
+.resume-link:is(:hover,:focus-visible)>.lucide-arrow-up-right{transform:translate(2px,-2px)}
+.intro-actions .intro-resume:hover{background:color-mix(in srgb,var(--accent) 7%,var(--bg));border-color:var(--accent);color:var(--accent)}
+.sidebar .sidebar-resume{display:grid;grid-template-columns:17px 1fr 15px;align-items:center;min-height:44px;margin-top:14px;padding:10px 12px;gap:10px;border:1px solid color-mix(in srgb,var(--muted) 42%,var(--bg));border-radius:6px;background:transparent;color:var(--text);font-size:14px;line-height:1.4;text-decoration:none;box-shadow:none;transition:background-color .16s,border-color .16s,color .16s}
+.sidebar .sidebar-resume>span{font:inherit;line-height:inherit}.sidebar .sidebar-resume>.lucide-book-open{color:var(--accent)}
+.sidebar .sidebar-resume:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--bg));color:var(--accent)}
+.resume-link:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.matrix-active .intro-actions .intro-resume,.matrix-active .sidebar .sidebar-resume{background:#000;border-color:var(--line);color:#fff}.matrix-active .resume-link>.icon{color:var(--accent)}
+.matrix-active .resume-link:hover{border-color:#f38518}.matrix-active .resume-link:focus-visible{outline-color:#f38518}
+@media(prefers-reduced-motion:reduce){.resume-link>.lucide-arrow-up-right,.sidebar .sidebar-resume{transition:none}.resume-link:is(:hover,:focus-visible)>.lucide-arrow-up-right{transform:none}}

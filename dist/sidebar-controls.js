@@ -16,5 +16,6 @@ export function initSidebar(){
  const sync=()=>{const hidden=retracted&&desktop.matches;document.body.classList.toggle('sidebar-retracted',retracted);sidebar.inert=hidden;sidebar.setAttribute('aria-hidden',String(hidden));button.setAttribute('aria-expanded',String(!hidden));const label=hidden?'Show sidebar':'Hide sidebar';button.setAttribute('aria-label',label);button.title=label;position();window.dispatchEvent(new Event('portfolio-layout-change'));};
  button.onclick=()=>{retracted=!retracted;try{localStorage.setItem('portfolio-sidebar',retracted?'retracted':'expanded');}catch{}sync();};
  window.addEventListener('resize',position);const observer=new ResizeObserver(position);observer.observe(sidebar);observer.observe(sidebar.querySelector('.sidebar-brand'));
+ window.addEventListener('pageshow',event=>{if(event.persisted){try{retracted=localStorage.getItem('portfolio-sidebar')==='retracted';}catch{}sync();}});
  desktop.addEventListener('change',sync);document.body.classList.add('sidebar-enabled');sync();
 }

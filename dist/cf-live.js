@@ -9,11 +9,12 @@ function valid(v){return v&&v.version===1&&v.handle==='define_aditya'&&Number.is
 try{const cached=JSON.parse(localStorage.getItem(KEY));if(valid(cached))state={...cached,source:'cache'};}catch{}
 export const getCF=()=>({...state,...(hasISTActivity(state)?summarizeActivityDays(state.activityDays):{streak:null,currentStreak:null})});
 const charts=new Map();
-const number=v=>Number.isFinite(v)?v.toLocaleString():'—';
-export function cfStats({chart=true}={}){return `<section class="cf-live" aria-label="Codeforces statistics"><div class="cf-live-heading"><span>${icon('code-xml')} define_aditya</span><a href="https://codeforces.com/profile/define_aditya" target="_blank" rel="noopener">Codeforces profile</a></div><div class="live-stat-grid"><div><strong data-cf="rank">Expert</strong><span>current rank</span></div><div><strong data-cf="rating">1681</strong><span>current rating</span></div><div><strong data-cf="maxRating">1681</strong><span>peak rating</span></div><div><strong data-cf="solved">670</strong><span>unique problems solved</span></div><div class="cf-streak-stat"><strong data-cf="currentStreak">—</strong><span>current activity streak (days, IST)</span><small>Longest: <b data-cf="streak">—</b> days</small><small data-cf-streak-note>Calculated from public submissions</small></div><div><strong data-cf="contests">—</strong><span>rated contests</span></div></div><div class="cf-status-row"><small data-cf-status role="status">Loading Codeforces data…</small><button class="cf-refresh" data-cf-refresh>${icon('rotate-ccw')} Refresh</button></div>${chart?'<div class="cf-rating-chart" data-cf-chart></div>':''}</section>`;}
+const number=v=>Number.isFinite(v)?v.toLocaleString():'';
+export function cfStats({chart=true}={}){return `<section class="cf-live" aria-label="Codeforces statistics"><div class="cf-live-heading"><span>${icon('code-xml')} define_aditya</span><a href="https://codeforces.com/profile/define_aditya" target="_blank" rel="noopener">Codeforces profile</a></div><div class="live-stat-grid"><div><strong data-cf="rank">Expert</strong><span>Codeforces rank</span></div><div><strong data-cf="rating">1681</strong><span>rating</span></div><div><strong data-cf="maxRating">1681</strong><span>peak rating</span></div><div><strong data-cf="solved">670</strong><span>unique problems solved</span></div><div class="cf-streak-stat" data-cf-tile="currentStreak" hidden><strong data-cf="currentStreak"></strong><span>current activity streak (days, IST)</span><small>Longest: <b data-cf="streak"></b> days</small><small data-cf-streak-note>Calculated from public submissions</small></div><div data-cf-tile="contests" hidden><strong data-cf="contests"></strong><span>rated contests</span></div></div><div class="cf-status-row"><small data-cf-status role="status">Résumé snapshot · 13 Dec 2026</small><button type="button" class="cf-refresh" data-cf-refresh hidden>${icon('rotate-ccw')} Refresh</button></div>${chart?'<div class="cf-rating-chart" data-cf-chart></div>':''}</section>`;}
 function paint(){
  const snapshot=getCF();
  for(const el of document.querySelectorAll('[data-cf]')){const key=el.dataset.cf;el.textContent=key==='rank'?snapshot.rank.replace(/\b\w/g,c=>c.toUpperCase()):number(snapshot[key]);}
+ for(const tile of document.querySelectorAll('[data-cf-tile]'))tile.hidden=!Number.isFinite(snapshot[tile.dataset.cfTile]);
  for(const el of document.querySelectorAll('[data-cf-streak-note]'))el.textContent=!hasISTActivity(state)?'Waiting for IST activity data':snapshot.activeToday?'Active today · IST':snapshot.currentStreak?'Active yesterday · today is still open':'No current run · IST';
  for(const el of document.querySelectorAll('[data-cf-status]')){
   const date=new Date(state.savedAt).toLocaleString(undefined,{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'});
@@ -34,7 +35,7 @@ export function mountCF(){
  if(!document.querySelector('[data-cf]'))return()=>{};
  const containers=[...document.querySelectorAll('[data-cf-chart]')];
  for(const container of containers)charts.set(container,mountRatingHistory(container,{idPrefix:'home-cf'}));
- document.querySelectorAll('[data-cf-refresh]').forEach(b=>b.onclick=()=>refreshCF(true));paint();refreshCF();
+ document.querySelectorAll('[data-cf-refresh]').forEach(b=>{b.hidden=false;b.onclick=()=>refreshCF(true);});paint();refreshCF();
  const interval=setInterval(()=>{if(!document.hidden)paint();},60000),visibility=()=>{if(!document.hidden)paint();};document.addEventListener('visibilitychange',visibility);
  return()=>{clearInterval(interval);document.removeEventListener('visibilitychange',visibility);for(const container of containers){charts.get(container)?.destroy();charts.delete(container);}};
 }

@@ -445,6 +445,8 @@ $$
 
 So two XOR BITs, one for each index parity, are enough. Query the tree matching $i$'s parity; an interval answer is $P_{\oplus}(r)\oplus P_{\oplus}(l-1)$.
 
+The related problem I had in mind is [Codeforces 341D: Iahub and Xors](https://codeforces.com/problemset/problem/341/D). It asks for rectangle XOR updates and rectangle XOR queries on a matrix: a two-dimensional setting for the parity idea above.
+
 ### Keeping the weighted version
 
 Ordinary multiplication does not distribute over XOR, but bitwise AND does:
@@ -487,7 +489,7 @@ The distributive condition is essential: $3(1\oplus2)=9$, while $(3\cdot1)\oplus
 
 ### XOR updates with arithmetic-sum queries
 
-That is a different problem: $[1,1]$ and $[0,0]$ have the same XOR but different sums. A lazy segment tree can instead track the set-bit count for each bit. Toggling a bit across $L$ elements changes its count from $c$ to $L-c$; the sum is reconstructed as $\sum_b 2^b\operatorname{count}_b$. This takes $O(W\log n)$ per operation for $W$ bits. [Codeforces 242E](https://codeforces.com/problemset/problem/242/E) is a related problem.
+That is a different problem: $[1,1]$ and $[0,0]$ have the same XOR but different sums. A lazy segment tree can instead track the set-bit count for each bit. Toggling a bit across $L$ elements changes its count from $c$ to $L-c$; the sum is reconstructed as $\sum_b 2^b\operatorname{count}_b$. This takes $O(W\log n)$ per operation for $W$ bits.
 
 ## The algebra underneath the construction
 
@@ -521,4 +523,4 @@ The reusable step is to follow one difference event, sum its contribution from w
 - [NIST DLMF, summation by parts](https://dlmf.nist.gov/2.10#E9) — the related discrete summation identity.
 - [CSES: Polynomial Queries](https://cses.fi/problemset/task/1736/) — an arithmetic-progression update problem.
 - [Codeforces 446C: DZY Loves Fibonacci Numbers](https://codeforces.com/problemset/problem/446/C) — a related shifted-Fibonacci range-update problem.
-- [Codeforces 242E: XOR on Segment](https://codeforces.com/problemset/problem/242/E) — XOR updates paired with arithmetic-sum queries.
+- [Codeforces 341D: Iahub and Xors](https://codeforces.com/problemset/problem/341/D) — rectangle XOR updates and XOR queries on a matrix.
